@@ -1,0 +1,420 @@
+{
+ "stages": {
+  "naive_xgb": {
+   "horizon_wape": 12.370785048385297,
+   "horizon_bias": -3.481293254559164,
+   "share_unconstrained": 55.666666666666664,
+   "share_scarce": 14.166666666666666,
+   "share_rationed": 30.166666666666668,
+   "mean_shadow_price": 0.5205134215507214,
+   "price_ratio": 1.263020238095238
+  },
+  "drop_oos_xgb": {
+   "horizon_wape": 9.491020908132004,
+   "horizon_bias": 1.3280358194103976,
+   "share_unconstrained": 43.166666666666664,
+   "share_scarce": 40.0,
+   "share_rationed": 16.833333333333332,
+   "mean_shadow_price": 1.6015868139385567,
+   "price_ratio": 1.1736333333333333
+  },
+  "uncensored_poisson": {
+   "horizon_wape": 15.08052870128834,
+   "horizon_bias": -15.080528701288351,
+   "share_unconstrained": 67.16666666666666,
+   "share_scarce": 0.0,
+   "share_rationed": 32.83333333333333,
+   "mean_shadow_price": 0.0,
+   "price_ratio": 1.3499999999999999
+  },
+  "censored_poisson": {
+   "horizon_wape": 2.347127246980937,
+   "horizon_bias": -0.5399025237446985,
+   "share_unconstrained": 40.166666666666664,
+   "share_scarce": 44.0,
+   "share_rationed": 15.833333333333332,
+   "mean_shadow_price": 1.088356803570664,
+   "price_ratio": 1.1585763273785092
+  },
+  "censored_negbin": {
+   "horizon_wape": 2.346559550967329,
+   "horizon_bias": -0.5420163597481564,
+   "share_unconstrained": 34.66666666666667,
+   "share_scarce": 50.33333333333333,
+   "share_rationed": 15.0,
+   "mean_shadow_price": 1.1004015140229224,
+   "price_ratio": 1.1445852222554442
+  },
+  "oracle": {
+   "horizon_wape": 0.0,
+   "horizon_bias": 0.0,
+   "share_unconstrained": 35.833333333333336,
+   "share_scarce": 48.833333333333336,
+   "share_rationed": 15.333333333333332,
+   "mean_shadow_price": 1.1190708334275483,
+   "price_ratio": 1.1534802897404852
+  }
+ },
+ "flows": {
+  "ample_1": {
+   "sku_id": "SKU0085",
+   "inventory": 869.0,
+   "models": {
+    "naive_xgb": {
+     "elasticity": -0.9687568970418062,
+     "horizon_demand": 162.33755588531494,
+     "shadow_price": 0.0,
+     "price": 12.6026,
+     "gross_margin": 989.2607875000001,
+     "stockout_rate": 0.0,
+     "sell_through": 17.479861910241656
+    },
+    "drop_oos_xgb": {
+     "elasticity": -1.9359546293448033,
+     "horizon_demand": 200.96910953521729,
+     "shadow_price": 0.0,
+     "price": 9.636414285714286,
+     "gross_margin": 1283.7652420000004,
+     "stockout_rate": 0.0,
+     "sell_through": 37.47238204833142
+    },
+    "uncensored_poisson": {
+     "elasticity": -1.284364104270935,
+     "horizon_demand": 198.69568757432415,
+     "shadow_price": 0.0,
+     "price": 13.945500000000004,
+     "gross_margin": 867.1336050000001,
+     "stockout_rate": 0.0,
+     "sell_through": 12.072497123130034
+    },
+    "censored_poisson": {
+     "elasticity": -2.9777920246124268,
+     "horizon_demand": 267.9482458479272,
+     "shadow_price": 0.0,
+     "price": 8.551889424831243,
+     "gross_margin": 1344.3745181048766,
+     "stockout_rate": 0.0,
+     "sell_through": 53.868239355581125
+    },
+    "censored_negbin": {
+     "elasticity": -3.2981786727905273,
+     "horizon_demand": 265.28239050880507,
+     "shadow_price": 0.0,
+     "price": 8.151522369974458,
+     "gross_margin": 1339.7752039276043,
+     "stockout_rate": 0.0,
+     "sell_through": 62.38032220943614
+    },
+    "oracle": {
+     "elasticity": -3.0553309546086442,
+     "horizon_demand": 263.15972634755354,
+     "shadow_price": 0.0,
+     "price": 8.443545202909437,
+     "gross_margin": 1345.1003566121124,
+     "stockout_rate": 0.0,
+     "sell_through": 56.010356731875724
+    }
+   }
+  },
+  "ample_2": {
+   "sku_id": "SKU0006",
+   "inventory": 201.0,
+   "models": {
+    "naive_xgb": {
+     "elasticity": -1.0476306945089948,
+     "horizon_demand": 191.93038177490234,
+     "shadow_price": 0.0,
+     "price": 9.4501,
+     "gross_margin": 758.1880050000001,
+     "stockout_rate": 0.14285714285714285,
+     "sell_through": 74.5771144278607
+    },
+    "drop_oos_xgb": {
+     "elasticity": -1.9114349409468963,
+     "horizon_demand": 204.7789134979248,
+     "shadow_price": 0.051343198777040897,
+     "price": 8.144714285714286,
+     "gross_margin": 684.424512,
+     "stockout_rate": 3.9285714285714284,
+     "sell_through": 90.50746268656715
+    },
+    "uncensored_poisson": {
+     "elasticity": -0.43263307213783264,
+     "horizon_demand": 168.86404253252078,
+     "shadow_price": 0.0,
+     "price": 10.543499999999998,
+     "gross_margin": 787.05561,
+     "stockout_rate": 0.0,
+     "sell_through": 62.71641791044777
+    },
+    "censored_poisson": {
+     "elasticity": -1.3594111204147339,
+     "horizon_demand": 199.98881619540992,
+     "shadow_price": 0.0,
+     "price": 10.543499999999998,
+     "gross_margin": 787.05561,
+     "stockout_rate": 0.0,
+     "sell_through": 62.71641791044777
+    },
+    "censored_negbin": {
+     "elasticity": -1.3124301433563232,
+     "horizon_demand": 199.1248431485683,
+     "shadow_price": 0.0,
+     "price": 10.543499999999998,
+     "gross_margin": 787.05561,
+     "stockout_rate": 0.0,
+     "sell_through": 62.71641791044777
+    },
+    "oracle": {
+     "elasticity": -1.4855656486322548,
+     "horizon_demand": 196.4950257676819,
+     "shadow_price": 0.0,
+     "price": 10.543499999999998,
+     "gross_margin": 787.05561,
+     "stockout_rate": 0.0,
+     "sell_through": 62.71641791044777
+    }
+   }
+  },
+  "scarce_1": {
+   "sku_id": "SKU0193",
+   "inventory": 214.0,
+   "models": {
+    "naive_xgb": {
+     "elasticity": -0.8655008147379957,
+     "horizon_demand": 93.18283176422119,
+     "shadow_price": 0.0,
+     "price": 8.595242857142859,
+     "gross_margin": 529.615263,
+     "stockout_rate": 0.0,
+     "sell_through": 50.16355140186916
+    },
+    "drop_oos_xgb": {
+     "elasticity": -1.9476533094066306,
+     "horizon_demand": 286.3241710662842,
+     "shadow_price": 1.459331363599425,
+     "price": 7.73854285714286,
+     "gross_margin": 599.2974270000001,
+     "stockout_rate": 0.0,
+     "sell_through": 68.00700934579439
+    },
+    "uncensored_poisson": {
+     "elasticity": -1.2808001041412354,
+     "horizon_demand": 186.93375743584892,
+     "shadow_price": 0.0,
+     "price": 8.896500000000001,
+     "gross_margin": 507.46738750000003,
+     "stockout_rate": 0.0,
+     "sell_through": 44.941588785046726
+    },
+    "censored_poisson": {
+     "elasticity": -2.9269585609436035,
+     "horizon_demand": 238.91823336071758,
+     "shadow_price": 0.8848911031330285,
+     "price": 6.842715690770788,
+     "gross_margin": 647.6530587957515,
+     "stockout_rate": 5.178571428571429,
+     "sell_through": 93.9088785046729
+    },
+    "censored_negbin": {
+     "elasticity": -2.9900197982788086,
+     "horizon_demand": 240.82316016919447,
+     "shadow_price": 0.9426865395603642,
+     "price": 6.855471035225524,
+     "gross_margin": 648.1295577763773,
+     "stockout_rate": 4.714285714285714,
+     "sell_through": 93.60747663551402
+    },
+    "oracle": {
+     "elasticity": -2.9888965238041934,
+     "horizon_demand": 232.86337421267768,
+     "shadow_price": 0.8908801773829027,
+     "price": 6.778911783549559,
+     "gross_margin": 644.7496895813829,
+     "stockout_rate": 6.642857142857143,
+     "sell_through": 95.37616822429906
+    }
+   }
+  },
+  "scarce_2": {
+   "sku_id": "SKU0139",
+   "inventory": 103.0,
+   "models": {
+    "naive_xgb": {
+     "elasticity": -1.0942455440473795,
+     "horizon_demand": 173.27980518341064,
+     "shadow_price": 2.831134862992682,
+     "price": 13.13007142857143,
+     "gross_margin": 560.5080975,
+     "stockout_rate": 0.17857142857142858,
+     "sell_through": 70.48058252427184
+    },
+    "drop_oos_xgb": {
+     "elasticity": -1.9430865227710643,
+     "horizon_demand": 168.51902103424072,
+     "shadow_price": 2.6620304453456156,
+     "price": 12.526228571428573,
+     "gross_margin": 580.456656,
+     "stockout_rate": 0.9285714285714286,
+     "sell_through": 79.60194174757281
+    },
+    "uncensored_poisson": {
+     "elasticity": -1.018428087234497,
+     "horizon_demand": 148.22562698837498,
+     "shadow_price": 7.8605,
+     "price": 13.2705,
+     "gross_margin": 555.8159549999999,
+     "stockout_rate": 0.07142857142857142,
+     "sell_through": 68.65048543689319
+    },
+    "censored_poisson": {
+     "elasticity": -2.364915609359741,
+     "horizon_demand": 163.30487535180345,
+     "shadow_price": 1.484166287285279,
+     "price": 11.94514983528589,
+     "gross_margin": 593.0648475521945,
+     "stockout_rate": 2.892857142857143,
+     "sell_through": 88.10679611650485
+    },
+    "censored_negbin": {
+     "elasticity": -2.544726848602295,
+     "horizon_demand": 159.75253144780106,
+     "shadow_price": 1.6803579458737719,
+     "price": 11.680397895195103,
+     "gross_margin": 591.6747453906097,
+     "stockout_rate": 4.821428571428572,
+     "sell_through": 91.6116504854369
+    },
+    "oracle": {
+     "elasticity": -2.620652378519642,
+     "horizon_demand": 159.77929692638972,
+     "shadow_price": 1.777795830646173,
+     "price": 11.622920800019156,
+     "gross_margin": 591.2215433298225,
+     "stockout_rate": 5.464285714285714,
+     "sell_through": 92.3883495145631
+    }
+   }
+  },
+  "rationed_1": {
+   "sku_id": "SKU0178",
+   "inventory": 41.0,
+   "models": {
+    "naive_xgb": {
+     "elasticity": -0.9774528501517998,
+     "horizon_demand": 141.69765949249268,
+     "shadow_price": 5.4365000000000006,
+     "price": 9.166500000000001,
+     "gross_margin": 222.89649999999997,
+     "stockout_rate": 53.46428571428572,
+     "sell_through": 100.0
+    },
+    "drop_oos_xgb": {
+     "elasticity": -1.877953385990834,
+     "horizon_demand": 166.05757427215576,
+     "shadow_price": 5.4365000000000006,
+     "price": 9.166500000000001,
+     "gross_margin": 222.89649999999997,
+     "stockout_rate": 53.46428571428572,
+     "sell_through": 100.0
+    },
+    "uncensored_poisson": {
+     "elasticity": -1.2517598867416382,
+     "horizon_demand": 143.66327757322333,
+     "shadow_price": 5.4365000000000006,
+     "price": 9.166500000000001,
+     "gross_margin": 222.89649999999997,
+     "stockout_rate": 53.46428571428572,
+     "sell_through": 100.0
+    },
+    "censored_poisson": {
+     "elasticity": -2.643857479095459,
+     "horizon_demand": 185.99803206982003,
+     "shadow_price": 5.4365000000000006,
+     "price": 9.166500000000001,
+     "gross_margin": 222.89649999999997,
+     "stockout_rate": 53.46428571428572,
+     "sell_through": 100.0
+    },
+    "censored_negbin": {
+     "elasticity": -2.77070951461792,
+     "horizon_demand": 188.94018544267027,
+     "shadow_price": 5.4365000000000006,
+     "price": 9.166500000000001,
+     "gross_margin": 222.89649999999997,
+     "stockout_rate": 53.46428571428572,
+     "sell_through": 100.0
+    },
+    "oracle": {
+     "elasticity": -2.72600887434851,
+     "horizon_demand": 193.6793373985317,
+     "shadow_price": 5.4365000000000006,
+     "price": 9.166500000000001,
+     "gross_margin": 222.89649999999997,
+     "stockout_rate": 53.46428571428572,
+     "sell_through": 100.0
+    }
+   }
+  },
+  "rationed_2": {
+   "sku_id": "SKU0035",
+   "inventory": 57.0,
+   "models": {
+    "naive_xgb": {
+     "elasticity": -1.029984535353708,
+     "horizon_demand": 207.38096809387207,
+     "shadow_price": 8.2315,
+     "price": 13.891500000000004,
+     "gross_margin": 469.19549999999987,
+     "stockout_rate": 53.714285714285715,
+     "sell_through": 100.0
+    },
+    "drop_oos_xgb": {
+     "elasticity": -1.8922217793131506,
+     "horizon_demand": 216.64780044555664,
+     "shadow_price": 8.2315,
+     "price": 13.891500000000004,
+     "gross_margin": 469.19549999999987,
+     "stockout_rate": 53.714285714285715,
+     "sell_through": 100.0
+    },
+    "uncensored_poisson": {
+     "elasticity": -1.2248413562774658,
+     "horizon_demand": 208.4726413262626,
+     "shadow_price": 8.2315,
+     "price": 13.891500000000004,
+     "gross_margin": 469.19549999999987,
+     "stockout_rate": 53.714285714285715,
+     "sell_through": 100.0
+    },
+    "censored_poisson": {
+     "elasticity": -2.1417136192321777,
+     "horizon_demand": 230.40082550338585,
+     "shadow_price": 8.2315,
+     "price": 13.891500000000004,
+     "gross_margin": 469.19549999999987,
+     "stockout_rate": 53.714285714285715,
+     "sell_through": 100.0
+    },
+    "censored_negbin": {
+     "elasticity": -2.3278491497039795,
+     "horizon_demand": 228.78573963008594,
+     "shadow_price": 8.2315,
+     "price": 13.891500000000004,
+     "gross_margin": 469.19549999999987,
+     "stockout_rate": 53.714285714285715,
+     "sell_through": 100.0
+    },
+    "oracle": {
+     "elasticity": -2.428683359058487,
+     "horizon_demand": 240.24707973608054,
+     "shadow_price": 8.2315,
+     "price": 13.891500000000004,
+     "gross_margin": 469.19549999999987,
+     "stockout_rate": 53.714285714285715,
+     "sell_through": 100.0
+    }
+   }
+  }
+ }
+}
