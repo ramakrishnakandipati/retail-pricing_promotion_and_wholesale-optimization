@@ -37,6 +37,7 @@ class Engine:
         x = torch.tensor(context_features(np.array([self.cfg["evaluation"]["planning_week"]])), dtype=torch.float32)
         with torch.no_grad():
             self.context_effect = float(net.eval().context_effect(x)[0])
+        self.net = net
         self.true_context = float(context_features(np.array([self.cfg["evaluation"]["planning_week"]]))[0] @ TRUE_W)
         self.params = params
         recent = self.history[self.history.week > self.cfg["data"]["n_weeks"]

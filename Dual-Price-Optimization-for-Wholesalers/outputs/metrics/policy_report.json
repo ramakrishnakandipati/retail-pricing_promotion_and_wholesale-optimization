@@ -18,30 +18,30 @@
       "margin_floor_violation_rate": 0.016025641861443337
     },
     "naive": {
-      "wholesaler_profit": 461898.2696685791,
-      "retailer_profit": 685419.0923156738,
+      "wholesaler_profit": 461898.2695465088,
+      "retailer_profit": 685419.0924987793,
       "volume": 206803.24898529053,
-      "trade_spend": 38695.319037914276,
-      "incremental_profit": -2173.421546936035,
+      "trade_spend": 38695.31904554367,
+      "incremental_profit": -2173.4216690063477,
       "shelf_savings": 38373.89344024658,
-      "leakage": 492.3244917988777,
-      "forward_bought_units": 1873.4656796455383,
-      "trade_spend_roi": -0.05616755723880924,
-      "passthrough_efficiency": 0.9916934242781987,
+      "leakage": 550.7806566357613,
+      "forward_bought_units": 1997.5596089363098,
+      "trade_spend_roi": -0.05616756038238813,
+      "passthrough_efficiency": 0.9916934240826707,
       "max_dma_spread": 0.2457599639892578,
       "margin_floor_violation_rate": 0.0
     },
     "stackelberg": {
-      "wholesaler_profit": 511490.0938568115,
-      "retailer_profit": 557907.1992797852,
-      "volume": 184721.53158187866,
-      "trade_spend": 24509.65651369095,
-      "incremental_profit": 60044.67043304443,
-      "shelf_savings": 83914.53047561646,
-      "leakage": 36.5332949757576,
-      "forward_bought_units": 288.6240611076355,
-      "trade_spend_roi": 2.449837287581074,
-      "passthrough_efficiency": 3.423733434564548,
+      "wholesaler_profit": 511225.48945617676,
+      "retailer_profit": 557701.0878601074,
+      "volume": 184508.8847541809,
+      "trade_spend": 24339.501146793365,
+      "incremental_profit": 59780.06603240967,
+      "shelf_savings": 83434.41996383667,
+      "leakage": 57.49105924367905,
+      "forward_bought_units": 366.5111255645752,
+      "trade_spend_roi": 2.4560924922771252,
+      "passthrough_efficiency": 3.42794289252838,
       "max_dma_spread": 0.24737977981567383,
       "margin_floor_violation_rate": 0.0
     },
@@ -62,26 +62,26 @@
   },
   "model_predicted": {
     "naive": {
-      "wholesaler_profit": 462959.1875,
-      "planned_spend": 40038.22265625,
-      "budget_multiplier": 0.03987352829426527,
+      "wholesaler_profit": 462946.375,
+      "planned_spend": 40037.09765625,
+      "budget_multiplier": 0.03987316321581602,
       "infeasible_pairs": 0
     },
     "stackelberg": {
-      "wholesaler_profit": 562562.75,
-      "planned_spend": 39885.67578125,
-      "budget_multiplier": 0.3956795781850815,
+      "wholesaler_profit": 562547.125,
+      "planned_spend": 39884.62109375,
+      "budget_multiplier": 0.39567859563976526,
       "infeasible_pairs": 0
     }
   },
   "lift": {
-    "stackelberg_vs_historical_pct": 21.767676991120634,
-    "stackelberg_vs_naive_pct": 10.736525214484027,
-    "naive_vs_historical_pct": 9.961619940006717,
-    "stackelberg_volume_vs_historical_pct": 4.9376102866125695,
-    "stackelberg_retailer_profit_vs_historical_pct": -6.152794539223792,
-    "share_of_oracle_pct": 91.449534497285,
-    "leakage_saved_vs_historical": 12184.512936979532
+    "stackelberg_vs_historical_pct": 21.704684054260465,
+    "stackelberg_vs_naive_pct": 10.679238949757785,
+    "naive_vs_historical_pct": 9.961619910946098,
+    "stackelberg_volume_vs_historical_pct": 4.816808722536428,
+    "stackelberg_retailer_profit_vs_historical_pct": -6.187465145330469,
+    "share_of_oracle_pct": 91.40222576236597,
+    "leakage_saved_vs_historical": 12163.55517271161
   },
   "gpu": {
     "cuda_available": true,

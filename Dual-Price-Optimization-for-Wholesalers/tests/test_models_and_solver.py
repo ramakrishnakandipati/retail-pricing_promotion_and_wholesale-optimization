@@ -8,6 +8,8 @@ import pytest
 import torch
 
 from src.api.app import create_app
+from src.data.synthetic_generator import CHANNELS
+from src.evaluation.flow import build_flows
 from src.optimization import stackelberg_solver as st
 from src.serving import Engine
 from src.utils import load_config
@@ -105,6 +107,17 @@ def test_cpu_fallback(engine):
     a = cpu.predict("SKU-001", "ACC-02", 11.0, 0.0, 1.0)
     b = engine.predict("SKU-001", "ACC-02", 11.0, 0.0, 1.0)
     assert a["retail_price"] == b["retail_price"]
+
+
+def test_flows_cover_each_channel(engine):
+    """Two examples per channel, six stages each, chosen from model estimates."""
+    result = build_flows(engine)
+    flows = result["flows"]
+    assert sorted(f["channel"] for f in flows) == sorted(list(CHANNELS) * 2)
+    assert all([s["stage"] for s in f["stages"]] == [1, 2, 3, 4, 5, 6] for f in flows)
+    assert {row[0].split()[0] for row in result["overall"]} == {"1", "2", "3", "4", "5", "6"}
+    for f in flows:
+        assert f["verdict"] == ("ADOPT" if f["predicted_change"] > 0 else "KEEP STATUS QUO")
 
 
 def test_health(client):

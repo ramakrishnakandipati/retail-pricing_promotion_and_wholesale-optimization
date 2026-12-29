@@ -1,4 +1,4 @@
-"""Five-tab Streamlit workbench. Models and solver run in-process; tab 5 also calls the Flask API."""
+"""Streamlit workbench. Models and solver run in-process; the telemetry tab also calls the Flask API."""
 from __future__ import annotations
 
 import json
@@ -14,6 +14,7 @@ import requests  # noqa: E402
 import streamlit as st  # noqa: E402
 from plotly.subplots import make_subplots  # noqa: E402
 
+from src.evaluation.flow import money  # noqa: E402
 from src.formulas import FORMULAS, markdown_glossary  # noqa: E402
 from src.serving import Engine  # noqa: E402
 from src.utils import load_config, out_dir, read_json  # noqa: E402
@@ -53,8 +54,8 @@ SKUS, ACCOUNTS = sorted(eng.pairs.sku.unique()), sorted(eng.pairs.account.unique
 
 st.title("Dual Price Optimization for Wholesalers")
 st.caption(f"Stackelberg leader-follower pricing on {telemetry().get('device_name', 'CPU')} · synthetic data")
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["Executive Overview", "Stackelberg Simulator", "Account Diagnostics",
-                                        "Trade Promotion Planner", "Math & Telemetry"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["Executive Overview", "Stackelberg Simulator", "Account Diagnostics",
+                                              "Trade Promotion Planner", "Math & Telemetry", "End-to-End Flow"])
 
 # ------------------------------------------------------------------ 1. overview
 with tab1:
@@ -246,3 +247,62 @@ with tab5:
             st.error(f"Invalid JSON: {err}")
         except requests.RequestException:
             st.warning(f"API not reachable at {api}. Start it with `python -m src.api.app`.")
+
+# ------------------------------------------------------------------ 6. end-to-end flow
+def md(text: str) -> str:
+    """Keep dollar signs from being read as math delimiters."""
+    return text.replace("$", "\\$")
+
+
+def render_flow(flow: dict) -> None:
+    st.markdown(f"#### {md(flow['title'])}")
+    message = md(f"{flow['verdict']}: predicted change {money(flow['predicted_change'])}, "
+                 f"true change {money(flow['true_change'])} per week")
+    (st.success if flow["correct"] else st.warning)(message + ("" if flow["correct"] else " (direction wrong)"))
+    st.markdown(" → ".join(f"**{s['stage']}** {md(s['summary'])}" for s in flow["stages"]))
+    for start in (0, 3):
+        for col, stage in zip(st.columns(3), flow["stages"][start:start + 3]):
+            with col.container(border=True):
+                st.markdown(f"**Stage {stage['stage']}: {stage['name']}**")
+                st.table(pd.DataFrame([[md(k), md(v)] for k, v in stage["metrics"]],
+                                      columns=["Metric", "Value"]).set_index("Metric"))
+    left, right = st.columns([3, 2])
+    terms = flow["terms"]
+    curve = eng.reaction_curve(flow["pair_id"], terms["a_off"], terms["a_scan"])
+    with left:
+        fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
+        for r, (column, name, color) in enumerate((("p_r", "retail price p_r*", BLUE),
+                                                   ("wholesaler_profit", "wholesaler profit", ORANGE)), 1):
+            fig.add_trace(go.Scatter(x=curve.p_w, y=curve[column], name=name,
+                                     line={"color": color, "shape": "hv"}), row=r, col=1)
+            fig.add_vline(x=terms["p_w"], line_dash="dash", line_color=MUTED, row=r, col=1)
+        fig.update_xaxes(title_text="wholesale price p_w ($); dashed = chosen", row=2, col=1)
+        fig.update_layout(height=380, template="plotly_white", margin={"l": 10, "r": 10, "t": 40, "b": 10},
+                          title="Best response at the chosen allowances", legend={"orientation": "h", "y": -0.25})
+        st.plotly_chart(fig, width="stretch", key=f"curve_{flow['slug']}")
+    with right:
+        values = [flow["true_profit"][p] for p in POLICIES]
+        fig = go.Figure(go.Bar(x=[POLICIES[p][0] for p in POLICIES], y=values,
+                               marker_color=[POLICIES[p][1] for p in POLICIES], texttemplate="$%{y:,.0f}"))
+        fig.update_layout(height=380, template="plotly_white", margin={"l": 10, "r": 10, "t": 40, "b": 10},
+                          title="True weekly wholesaler profit")
+        st.plotly_chart(fig, width="stretch", key=f"bar_{flow['slug']}")
+
+
+with tab6:
+    flows = read_json(out_dir("metrics") / "flow_examples.json")
+    st.subheader("Overall metrics by stage")
+    st.dataframe(pd.DataFrame(flows["overall"], columns=["Stage", "Metric", "Value"]), width="stretch",
+                 hide_index=True, height="content")
+    st.subheader("All examples")
+    st.dataframe(pd.DataFrame([{"Example": f["title"], "Verdict": f["verdict"],
+                                "Predicted change ($/week)": round(f["predicted_change"]),
+                                "True change ($/week)": round(f["true_change"]),
+                                "Direction matches": "yes" if f["correct"] else "no"} for f in flows["flows"]]),
+                 width="stretch", hide_index=True)
+    st.caption("Two examples per channel: the largest and smallest change predicted by the model. These are "
+               "extremes, not typical pairs. The synthetic truth is used only afterwards to check them.")
+    st.subheader("Stage-by-stage flows")
+    for inner, flow in zip(st.tabs([f["label"] for f in flows["flows"]]), flows["flows"]):
+        with inner:
+            render_flow(flow)
