@@ -1,0 +1,17 @@
+# Python 3.10+ (modern Streamlit does not install on 3.9.7). GPU wheels for CUDA 12.8; everything falls back to CPU when CUDA is absent.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1
+xgboost==3.1.1
+numpy==2.3.3
+pandas==2.3.3
+scipy==1.16.2
+PyYAML==6.0.3
+matplotlib==3.10.6
+seaborn==0.13.2
+plotly==6.3.0
+flask==3.1.2
+flasgger==0.9.7.1
+streamlit==1.50.0
+requests==2.32.5
+pytest==8.4.2
+playwright==1.55.0

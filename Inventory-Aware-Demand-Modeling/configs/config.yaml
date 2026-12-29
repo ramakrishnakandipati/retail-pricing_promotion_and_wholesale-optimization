@@ -1,0 +1,66 @@
+seed: 42
+
+paths:
+  outputs: outputs
+
+device:
+  prefer_cuda: true
+  amp: true
+
+simulation:
+  n_skus: 200
+  n_days: 730
+  categories: [Beverages, Snacks, Dairy, Household, PersonalCare]
+  regimes: [0.10, 0.25, 0.40]   # target share of censored SKU-days
+  primary_regime: 0.25
+  elasticity_range: [-3.5, -1.3]
+  dispersion_phi: 6.0
+  promo_probability: 0.12
+  promo_depths: [0.10, 0.20, 0.30, 0.40]
+  display_probability_given_promo: 0.5
+  feature_probability_given_promo: 0.4
+  price_noise_sd: 0.15          # regular-price variation, identifies elasticity
+  replenishment_cycle_days: 7
+
+split:
+  train_frac: 0.75
+  val_frac: 0.10                # the remainder is the test window
+
+training:
+  epochs: 60
+  batch_size: 8192
+  lr: 0.05
+  weight_decay: 0.0
+  patience: 12
+  prior_alpha_sd: 1.0           # shrinkage of SKU intercepts to their mean
+  prior_beta_sd: 1.0            # shrinkage of SKU elasticities to their mean
+
+xgboost:
+  n_estimators: 400
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.9
+  colsample_bytree: 0.9
+  min_child_weight: 5
+  early_stopping_rounds: 30
+
+optimization:
+  horizon_days: 14
+  cost_ratio: 0.55              # unit landed cost as a share of reference price
+  price_min_ratio: 0.75         # bounds stay inside the observed price range, because
+  price_max_ratio: 1.35         # tree models cannot extrapolate beyond it
+  price_grid_size: 61           # grid used by the XGBoost policies
+  bisection_iters: 60
+  inventory_ratios: [0.5, 0.9, 1.6]  # horizon stock / true demand at reference price
+  simulation_draws: 200
+
+frontier:                       # demonstration SKU for the three stock regimes
+  horizon_days: 14
+  inventory_levels: {abundant: 500, moderate: 200, scarce: 80}
+
+api:
+  host: 127.0.0.1
+  port: 5000
+
+ui:
+  port: 8501
