@@ -1,4 +1,4 @@
-"""Start the API and Streamlit, drive all five tabs plus Swagger with Playwright, save screenshots."""
+"""Start the API and Streamlit, drive all six tabs and every example flow plus Swagger with Playwright, save screenshots."""
 from __future__ import annotations
 
 import os
@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-from src.utils import load_config, out_dir  # noqa: E402
+from src.utils import load_config, out_dir, read_json  # noqa: E402
 
 CFG = load_config()
 API = f"http://127.0.0.1:{CFG['serving']['api_port']}"
@@ -25,7 +25,8 @@ TABS = [("Executive Overview", "Bottom 5 promotions", "tab1_executive_overview")
         ("Dual-Graph Explorer", "Collinearity diagnostics", "tab2_dual_graph_explorer"),
         ("Promotion Simulator", "Most affected non-promoted SKUs", "tab3_promotion_simulator"),
         ("Calendar Optimizer", "Own volume lift vs net category margin", "tab4_calendar_optimizer"),
-        ("Model Theory", "Parameter glossary", "tab5_model_theory")]
+        ("Model Theory", "Parameter glossary", "tab5_model_theory"),
+        ("End-to-End Flow", "Stage-by-stage flows", "tab6_end_to_end_flow")]
 
 
 def port_busy(port: int) -> bool:
@@ -69,12 +70,31 @@ def capture_tab(page, label: str, marker: str, stem: str) -> None:
                 page.keyboard.press("ArrowRight")
             settle(page)
         assert verdict.inner_text() != before, "the simulator did not react to the sliders"
-    # Streamlit scrolls an inner container, so grow the viewport to the content height
+    fit_height(page, panel)
+    page.screenshot(path=str(SHOTS / f"{stem}.png"))
+    print(f"saved {stem}.png")
+
+
+def fit_height(page, panel) -> None:
+    """Streamlit scrolls an inner container, so grow the viewport to the content height."""
     box = panel.bounding_box()
     page.set_viewport_size({"width": 1600, "height": max(900, min(int(box["y"] + box["height"]) + 60, 12000))})
     page.wait_for_timeout(3000)
-    page.screenshot(path=str(SHOTS / f"{stem}.png"))
-    print(f"saved {stem}.png")
+
+
+def capture_flow(page, label: str, slug: str) -> None:
+    page.set_viewport_size({"width": 1600, "height": 1200})
+    page.goto(UI)
+    page.get_by_role("tab", name="End-to-End Flow").click(timeout=180_000)
+    page.get_by_role("tab", name=label, exact=True).click(timeout=180_000)
+    inner = page.locator('[role="tabpanel"] [role="tabpanel"]:visible').first
+    expect(inner.get_by_text("Stage 6: Decision")).to_be_visible(timeout=180_000)
+    settle(page)
+    # shoot only this flow, not the overview tables above it
+    page.set_viewport_size({"width": 1600, "height": 12000})
+    page.wait_for_timeout(3000)
+    inner.screenshot(path=str(SHOTS / f"flow_{slug}.png"))
+    print(f"saved flow_{slug}.png")
 
 
 def main() -> None:
@@ -105,6 +125,8 @@ def main() -> None:
                 print("saved swagger_apidocs.png")
                 for tab in TABS:
                     capture_tab(page, *tab)
+                for flow in read_json(out_dir(CFG, "metrics") / "flow_examples.json")["flows"]:
+                    capture_flow(page, flow["label"], flow["slug"])
                 browser.close()
         finally:
             for process in processes:

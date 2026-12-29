@@ -14,9 +14,10 @@ EXPECTED = {
     "plots": ["parameter_recovery_comparison.png", "posterior_cross_elasticity_forest.png",
               "category_incrementality_waterfall.png"],
     "screenshots": ["tab1_executive_overview.png", "tab2_dual_graph_explorer.png", "tab3_promotion_simulator.png",
-                    "tab4_calendar_optimizer.png", "tab5_model_theory.png", "swagger_apidocs.png"],
+                    "tab4_calendar_optimizer.png", "tab5_model_theory.png", "tab6_end_to_end_flow.png", "swagger_apidocs.png"]
+    + [f"flow_{kind}_{n}.png" for kind in ("approve", "cannibal", "subsidy", "multi") for n in (1, 2)],
     "metrics": ["graph_vif_diagnostics.json", "convergence.json", "evaluation_report.json", "evaluation_report.md",
-                "promotion_roi.csv"],
+                "promotion_roi.csv", "flow_examples.json"],
     "logs": ["gpu_runtime.log", "pipeline_run.log", "api.log"],
 }
 

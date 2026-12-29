@@ -1,0 +1,1676 @@
+{
+  "overall": [
+    [
+      "1. Data",
+      "SKUs / weeks / receipts",
+      "60 / 156 / 60,000"
+    ],
+    [
+      "1. Data",
+      "Share of SKU-weeks on promotion",
+      "19.3%"
+    ],
+    [
+      "2. Dual graph",
+      "Substitute edges: precision / recall",
+      "100% / 92%"
+    ],
+    [
+      "2. Dual graph",
+      "Complement edges: precision / recall",
+      "61% / 100%"
+    ],
+    [
+      "2. Dual graph",
+      "Max VIF, all promos then neighbours",
+      "68.9 then 24.0"
+    ],
+    [
+      "3. Bayesian model",
+      "Max R-hat / min ESS / divergences",
+      "1.01 / 1145.0 / 0"
+    ],
+    [
+      "3. Bayesian model",
+      "Price elasticity R\u00b2 / RMSE",
+      "0.79 / 0.205"
+    ],
+    [
+      "3. Bayesian model",
+      "Substitute effects, sign accuracy: Bayesian / ridge",
+      "92.3% / 76.9%"
+    ],
+    [
+      "3. Bayesian model",
+      "Substitute effects, RMSE: Bayesian / ridge",
+      "0.059 / 0.103"
+    ],
+    [
+      "3. Bayesian model",
+      "Complement effects, sign accuracy: Bayesian / ridge",
+      "100.0% / 97.0%"
+    ],
+    [
+      "3. Bayesian model",
+      "Complement effects, RMSE: Bayesian / ridge",
+      "0.049 / 0.068"
+    ],
+    [
+      "4. Holdout forecast",
+      "Holdout RMSE, all weeks: Bayesian / ridge / Poisson",
+      "29.79 / 31.85 / 39.78"
+    ],
+    [
+      "4. Holdout forecast",
+      "Holdout RMSE, solo-promo: Bayesian / ridge / Poisson",
+      "27.99 / 31.05 / 35.57"
+    ],
+    [
+      "4. Holdout forecast",
+      "Holdout RMSE, co-promo: Bayesian / ridge / Poisson",
+      "36.44 / 38.86 / 53.46"
+    ],
+    [
+      "5. Campaign simulation",
+      "Single-SKU promotions simulated (best depth each)",
+      "60"
+    ],
+    [
+      "5. Campaign simulation",
+      "Expected net margin: MAE / correlation vs truth",
+      "13.8 / 0.901"
+    ],
+    [
+      "6. Decision",
+      "Approved / rejected for cannibalization / rejected for subsidy",
+      "9 / 38 / 13"
+    ],
+    [
+      "6. Decision",
+      "Approvals that are truly profitable",
+      "8 of 9"
+    ],
+    [
+      "6. Decision",
+      "Profitable promotions rejected",
+      "6 of 14"
+    ],
+    [
+      "6. Decision",
+      "Decisions that agree with ground truth",
+      "88%"
+    ]
+  ],
+  "flows": [
+    {
+      "slug": "approve_1",
+      "type": "approve",
+      "number": 1,
+      "label": "Approve 1",
+      "title": "Green Valley Pretzels at 40% off",
+      "campaign": {
+        "SKU012": 0.4
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Green Valley Pretzels: regular price / unit cost",
+              "3.95 / 1.92"
+            ],
+            [
+              "Green Valley Pretzels: promo weeks in training",
+              "30 of 124"
+            ],
+            [
+              "Green Valley Pretzels: mean units, promo vs regular weeks",
+              "97 vs 50"
+            ],
+            [
+              "Green Valley Pretzels: receipts containing it",
+              "1,743"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "3 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Green Valley Pretzels: substitutes / complements",
+              "2 / 1"
+            ],
+            [
+              "Green Valley Pretzels: SKUs it can affect",
+              "3"
+            ],
+            [
+              "Green Valley Pretzels: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Green Valley Pretzels: max VIF, all promos then neighbours",
+              "68.9 then 5.1"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 0 of these signs wrong",
+          "metrics": [
+            [
+              "Green Valley Pretzels: price elasticity, estimate (90%) vs truth",
+              "-2.21 (-2.57 to -1.88) vs -2.18"
+            ],
+            [
+              "Green Valley Pretzels: mean cannibalization it causes, estimate vs truth (2 links)",
+              "-0.108 vs -0.126"
+            ],
+            [
+              "Green Valley Pretzels: mean halo it causes, estimate vs truth (1 links)",
+              "0.199 vs 0.186"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.017"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 0"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "4"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "20.5 / 15.1 / 18.0%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "20.8 / 15.3 / 18.2%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "23.1 / 17.5 / 20.8%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin +163 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+46.1"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-76.9"
+            ],
+            [
+              "Margin: cannibalization",
+              "-22.3"
+            ],
+            [
+              "Margin: halo",
+              "+216.5"
+            ],
+            [
+              "Margin: residual spillover",
+              "-0.8"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "+162.7 (+87.9 to +245.7)"
+            ],
+            [
+              "Promoted unit lift",
+              "211%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+102 / -20 / +52"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "APPROVE",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "1.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "APPROVE"
+            ],
+            [
+              "Main reason if rejected",
+              "not applicable"
+            ],
+            [
+              "Net margin change under ground truth",
+              "+112.3"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "APPROVE",
+        "prob_positive": 1.0,
+        "expected_net": 162.6866113964633,
+        "true_net": 112.27464077037224,
+        "correct": true
+      }
+    },
+    {
+      "slug": "approve_2",
+      "type": "approve",
+      "number": 2,
+      "label": "Approve 2",
+      "title": "Harbor Lane Pretzels at 40% off",
+      "campaign": {
+        "SKU011": 0.4
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Harbor Lane Pretzels: regular price / unit cost",
+              "3.02 / 1.65"
+            ],
+            [
+              "Harbor Lane Pretzels: promo weeks in training",
+              "29 of 124"
+            ],
+            [
+              "Harbor Lane Pretzels: mean units, promo vs regular weeks",
+              "86 vs 58"
+            ],
+            [
+              "Harbor Lane Pretzels: receipts containing it",
+              "2,201"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "4 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Harbor Lane Pretzels: substitutes / complements",
+              "2 / 2"
+            ],
+            [
+              "Harbor Lane Pretzels: SKUs it can affect",
+              "4"
+            ],
+            [
+              "Harbor Lane Pretzels: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Harbor Lane Pretzels: max VIF, all promos then neighbours",
+              "68.9 then 5.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 1 of these signs wrong",
+          "metrics": [
+            [
+              "Harbor Lane Pretzels: price elasticity, estimate (90%) vs truth",
+              "-1.74 (-2.18 to -1.34) vs -1.78"
+            ],
+            [
+              "Harbor Lane Pretzels: mean cannibalization it causes, estimate vs truth (2 links)",
+              "-0.154 vs -0.200"
+            ],
+            [
+              "Harbor Lane Pretzels: mean halo it causes, estimate vs truth (2 links)",
+              "0.148 vs 0.151"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.040"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 1"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "5"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "21.4 / 15.7 / 16.9%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "23.3 / 16.6 / 17.9%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "25.0 / 17.7 / 19.2%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin +93 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+12.7"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-65.7"
+            ],
+            [
+              "Margin: cannibalization",
+              "-33.1"
+            ],
+            [
+              "Margin: halo",
+              "+179.3"
+            ],
+            [
+              "Margin: residual spillover",
+              "-0.7"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "+92.6 (+29.4 to +157.7)"
+            ],
+            [
+              "Promoted unit lift",
+              "145%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+79 / -28 / +54"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "APPROVE",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.99 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "APPROVE"
+            ],
+            [
+              "Main reason if rejected",
+              "not applicable"
+            ],
+            [
+              "Net margin change under ground truth",
+              "+71.7"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "APPROVE",
+        "prob_positive": 0.994,
+        "expected_net": 92.62061782206429,
+        "true_net": 71.71017555523106,
+        "correct": true
+      }
+    },
+    {
+      "slug": "cannibal_1",
+      "type": "cannibal",
+      "number": 1,
+      "label": "Cannibal 1",
+      "title": "Harbor Lane Soda at 10% off",
+      "campaign": {
+        "SKU030": 0.1
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Harbor Lane Soda: regular price / unit cost",
+              "7.96 / 4.74"
+            ],
+            [
+              "Harbor Lane Soda: promo weeks in training",
+              "16 of 124"
+            ],
+            [
+              "Harbor Lane Soda: mean units, promo vs regular weeks",
+              "294 vs 176"
+            ],
+            [
+              "Harbor Lane Soda: receipts containing it",
+              "4,104"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "6 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Harbor Lane Soda: substitutes / complements",
+              "5 / 1"
+            ],
+            [
+              "Harbor Lane Soda: SKUs it can affect",
+              "6"
+            ],
+            [
+              "Harbor Lane Soda: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Harbor Lane Soda: max VIF, all promos then neighbours",
+              "68.9 then 5.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 0 of these signs wrong",
+          "metrics": [
+            [
+              "Harbor Lane Soda: price elasticity, estimate (90%) vs truth",
+              "-1.86 (-2.13 to -1.56) vs -1.68"
+            ],
+            [
+              "Harbor Lane Soda: mean cannibalization it causes, estimate vs truth (5 links)",
+              "-0.159 vs -0.125"
+            ],
+            [
+              "Harbor Lane Soda: mean halo it causes, estimate vs truth (1 links)",
+              "0.122 vs 0.181"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.069"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 0"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "7"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "38.4 / 28.8 / 17.7%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "41.6 / 30.7 / 18.9%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "44.9 / 33.6 / 20.7%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin -168 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+94.8"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-143.7"
+            ],
+            [
+              "Margin: cannibalization",
+              "-132.3"
+            ],
+            [
+              "Margin: halo",
+              "+12.7"
+            ],
+            [
+              "Margin: residual spillover",
+              "+0.3"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "-168.4 (-208.4 to -130.2)"
+            ],
+            [
+              "Promoted unit lift",
+              "22%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+39 / -41 / +5"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT (CANNIBALIZATION TRAP), mainly cannibalization",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "REJECT (CANNIBALIZATION TRAP)"
+            ],
+            [
+              "Main reason if rejected",
+              "cannibalization"
+            ],
+            [
+              "Net margin change under ground truth",
+              "-155.6"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "prob_positive": 0.0,
+        "expected_net": -168.35802540797135,
+        "true_net": -155.6496576862867,
+        "correct": true
+      }
+    },
+    {
+      "slug": "cannibal_2",
+      "type": "cannibal",
+      "number": 2,
+      "label": "Cannibal 2",
+      "title": "Blue Mesa Domestic Lager at 10% off",
+      "campaign": {
+        "SKU042": 0.1
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Blue Mesa Domestic Lager: regular price / unit cost",
+              "11.07 / 7.62"
+            ],
+            [
+              "Blue Mesa Domestic Lager: promo weeks in training",
+              "29 of 124"
+            ],
+            [
+              "Blue Mesa Domestic Lager: mean units, promo vs regular weeks",
+              "135 vs 93"
+            ],
+            [
+              "Blue Mesa Domestic Lager: receipts containing it",
+              "2,078"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "4 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Blue Mesa Domestic Lager: substitutes / complements",
+              "3 / 1"
+            ],
+            [
+              "Blue Mesa Domestic Lager: SKUs it can affect",
+              "4"
+            ],
+            [
+              "Blue Mesa Domestic Lager: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Blue Mesa Domestic Lager: max VIF, all promos then neighbours",
+              "68.9 then 4.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 1 of these signs wrong",
+          "metrics": [
+            [
+              "Blue Mesa Domestic Lager: price elasticity, estimate (90%) vs truth",
+              "-1.40 (-1.74 to -1.10) vs -1.62"
+            ],
+            [
+              "Blue Mesa Domestic Lager: mean cannibalization it causes, estimate vs truth (3 links)",
+              "-0.113 vs -0.119"
+            ],
+            [
+              "Blue Mesa Domestic Lager: mean halo it causes, estimate vs truth (1 links)",
+              "0.135 vs 0.125"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.017"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 1"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.01"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "5"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "25.3 / 19.0 / 16.7%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "26.8 / 19.4 / 17.1%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "29.8 / 22.6 / 19.8%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin -131 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+33.3"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-98.7"
+            ],
+            [
+              "Margin: cannibalization",
+              "-69.6"
+            ],
+            [
+              "Margin: halo",
+              "+4.1"
+            ],
+            [
+              "Margin: residual spillover",
+              "+0.3"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "-130.6 (-162.8 to -99.3)"
+            ],
+            [
+              "Promoted unit lift",
+              "16%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+14 / -16 / +3"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT (CANNIBALIZATION TRAP), mainly cannibalization",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "REJECT (CANNIBALIZATION TRAP)"
+            ],
+            [
+              "Main reason if rejected",
+              "cannibalization"
+            ],
+            [
+              "Net margin change under ground truth",
+              "-113.3"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "prob_positive": 0.0,
+        "expected_net": -130.55300669924696,
+        "true_net": -113.29236592788706,
+        "correct": true
+      }
+    },
+    {
+      "slug": "subsidy_1",
+      "type": "subsidy",
+      "number": 1,
+      "label": "Subsidy 1",
+      "title": "Red Fox Domestic Lager at 10% off",
+      "campaign": {
+        "SKU043": 0.1
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Red Fox Domestic Lager: regular price / unit cost",
+              "8.57 / 4.40"
+            ],
+            [
+              "Red Fox Domestic Lager: promo weeks in training",
+              "15 of 124"
+            ],
+            [
+              "Red Fox Domestic Lager: mean units, promo vs regular weeks",
+              "174 vs 140"
+            ],
+            [
+              "Red Fox Domestic Lager: receipts containing it",
+              "3,098"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "4 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Red Fox Domestic Lager: substitutes / complements",
+              "3 / 1"
+            ],
+            [
+              "Red Fox Domestic Lager: SKUs it can affect",
+              "4"
+            ],
+            [
+              "Red Fox Domestic Lager: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Red Fox Domestic Lager: max VIF, all promos then neighbours",
+              "68.9 then 4.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 0 of these signs wrong",
+          "metrics": [
+            [
+              "Red Fox Domestic Lager: price elasticity, estimate (90%) vs truth",
+              "-0.90 (-1.25 to -0.54) vs -1.10"
+            ],
+            [
+              "Red Fox Domestic Lager: mean cannibalization it causes, estimate vs truth (3 links)",
+              "-0.100 vs -0.100"
+            ],
+            [
+              "Red Fox Domestic Lager: mean halo it causes, estimate vs truth (1 links)",
+              "0.183 vs 0.219"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.035"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 0"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "5"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "24.7 / 18.4 / 16.4%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "26.0 / 18.6 / 16.6%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "29.1 / 21.8 / 19.5%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin -112 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+45.3"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-117.9"
+            ],
+            [
+              "Margin: cannibalization",
+              "-46.9"
+            ],
+            [
+              "Margin: halo",
+              "+7.5"
+            ],
+            [
+              "Margin: residual spillover",
+              "+0.3"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "-111.7 (-145.5 to -80.4)"
+            ],
+            [
+              "Promoted unit lift",
+              "10%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+14 / -13 / +4"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT (CANNIBALIZATION TRAP), mainly discount subsidy",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "REJECT (CANNIBALIZATION TRAP)"
+            ],
+            [
+              "Main reason if rejected",
+              "discount subsidy"
+            ],
+            [
+              "Net margin change under ground truth",
+              "-115.1"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "prob_positive": 0.0,
+        "expected_net": -111.69132328579255,
+        "true_net": -115.09415734472768,
+        "correct": true
+      }
+    },
+    {
+      "slug": "subsidy_2",
+      "type": "subsidy",
+      "number": 2,
+      "label": "Subsidy 2",
+      "title": "Casa Verde Avocados at 10% off",
+      "campaign": {
+        "SKU050": 0.1
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Casa Verde Avocados: regular price / unit cost",
+              "4.65 / 3.00"
+            ],
+            [
+              "Casa Verde Avocados: promo weeks in training",
+              "27 of 124"
+            ],
+            [
+              "Casa Verde Avocados: mean units, promo vs regular weeks",
+              "132 vs 113"
+            ],
+            [
+              "Casa Verde Avocados: receipts containing it",
+              "3,102"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "5 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Casa Verde Avocados: substitutes / complements",
+              "2 / 3"
+            ],
+            [
+              "Casa Verde Avocados: SKUs it can affect",
+              "5"
+            ],
+            [
+              "Casa Verde Avocados: neighbour precision / recall vs truth",
+              "60% / 100%"
+            ],
+            [
+              "Casa Verde Avocados: max VIF, all promos then neighbours",
+              "68.9 then 4.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 2 of these signs wrong",
+          "metrics": [
+            [
+              "Casa Verde Avocados: price elasticity, estimate (90%) vs truth",
+              "-0.87 (-1.23 to -0.55) vs -0.97"
+            ],
+            [
+              "Casa Verde Avocados: mean cannibalization it causes, estimate vs truth (2 links)",
+              "-0.139 vs -0.091"
+            ],
+            [
+              "Casa Verde Avocados: mean halo it causes, estimate vs truth (3 links)",
+              "0.050 vs 0.031"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.031"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 2"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Ridge",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "6"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "24.5 / 17.0 / 19.3%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "24.4 / 17.1 / 19.5%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "28.1 / 19.6 / 22.2%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin -39 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+12.4"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-50.7"
+            ],
+            [
+              "Margin: cannibalization",
+              "-9.1"
+            ],
+            [
+              "Margin: halo",
+              "+8.6"
+            ],
+            [
+              "Margin: residual spillover",
+              "-0.5"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "-39.3 (-49.7 to -28.4)"
+            ],
+            [
+              "Promoted unit lift",
+              "10%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+10 / -6 / +6"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT (CANNIBALIZATION TRAP), mainly discount subsidy",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "REJECT (CANNIBALIZATION TRAP)"
+            ],
+            [
+              "Main reason if rejected",
+              "discount subsidy"
+            ],
+            [
+              "Net margin change under ground truth",
+              "-29.1"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "prob_positive": 0.0,
+        "expected_net": -39.31805128720634,
+        "true_net": -29.123119805088173,
+        "correct": true
+      }
+    },
+    {
+      "slug": "multi_1",
+      "type": "multi",
+      "number": 1,
+      "label": "Multi 1",
+      "title": "Harbor Lane Soda at 25% off + Northpeak Soda at 25% off",
+      "campaign": {
+        "SKU030": 0.25,
+        "SKU032": 0.25
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Harbor Lane Soda: regular price / unit cost",
+              "7.96 / 4.74"
+            ],
+            [
+              "Harbor Lane Soda: promo weeks in training",
+              "16 of 124"
+            ],
+            [
+              "Harbor Lane Soda: mean units, promo vs regular weeks",
+              "294 vs 176"
+            ],
+            [
+              "Harbor Lane Soda: receipts containing it",
+              "4,104"
+            ],
+            [
+              "Northpeak Soda: regular price / unit cost",
+              "7.79 / 4.15"
+            ],
+            [
+              "Northpeak Soda: promo weeks in training",
+              "12 of 124"
+            ],
+            [
+              "Northpeak Soda: mean units, promo vs regular weeks",
+              "249 vs 116"
+            ],
+            [
+              "Northpeak Soda: receipts containing it",
+              "2,883"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "12 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Harbor Lane Soda: substitutes / complements",
+              "5 / 1"
+            ],
+            [
+              "Harbor Lane Soda: SKUs it can affect",
+              "6"
+            ],
+            [
+              "Harbor Lane Soda: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Harbor Lane Soda: max VIF, all promos then neighbours",
+              "68.9 then 5.0"
+            ],
+            [
+              "Northpeak Soda: substitutes / complements",
+              "5 / 1"
+            ],
+            [
+              "Northpeak Soda: SKUs it can affect",
+              "6"
+            ],
+            [
+              "Northpeak Soda: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Northpeak Soda: max VIF, all promos then neighbours",
+              "68.9 then 5.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 0 of these signs wrong",
+          "metrics": [
+            [
+              "Harbor Lane Soda: price elasticity, estimate (90%) vs truth",
+              "-1.86 (-2.13 to -1.56) vs -1.68"
+            ],
+            [
+              "Harbor Lane Soda: mean cannibalization it causes, estimate vs truth (5 links)",
+              "-0.159 vs -0.125"
+            ],
+            [
+              "Harbor Lane Soda: mean halo it causes, estimate vs truth (1 links)",
+              "0.122 vs 0.181"
+            ],
+            [
+              "Northpeak Soda: price elasticity, estimate (90%) vs truth",
+              "-2.40 (-2.71 to -2.13) vs -2.02"
+            ],
+            [
+              "Northpeak Soda: mean cannibalization it causes, estimate vs truth (5 links)",
+              "-0.125 vs -0.140"
+            ],
+            [
+              "Northpeak Soda: mean halo it causes, estimate vs truth (1 links)",
+              "0.090 vs 0.126"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.055"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 0"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "8"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "37.5 / 28.4 / 17.8%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "40.8 / 30.4 / 19.1%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "45.8 / 34.4 / 21.6%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin -698 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+213.6"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-596.1"
+            ],
+            [
+              "Margin: cannibalization",
+              "-380.3"
+            ],
+            [
+              "Margin: halo",
+              "+63.4"
+            ],
+            [
+              "Margin: residual spillover",
+              "+1.2"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "-698.1 (-799.3 to -589.8)"
+            ],
+            [
+              "Promoted unit lift",
+              "48%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+146 / -127 / +27"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT (CANNIBALIZATION TRAP), mainly discount subsidy",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "REJECT (CANNIBALIZATION TRAP)"
+            ],
+            [
+              "Main reason if rejected",
+              "discount subsidy"
+            ],
+            [
+              "Net margin change under ground truth",
+              "-739.6"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "prob_positive": 0.0,
+        "expected_net": -698.1341606675715,
+        "true_net": -739.6343446956917,
+        "correct": true
+      }
+    },
+    {
+      "slug": "multi_2",
+      "type": "multi",
+      "number": 2,
+      "label": "Multi 2",
+      "title": "Green Valley Pretzels at 25% off + Red Fox Domestic Lager at 25% off",
+      "campaign": {
+        "SKU012": 0.25,
+        "SKU043": 0.25
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Data",
+          "summary": "124 weeks of POS history and receipt baskets",
+          "metrics": [
+            [
+              "Green Valley Pretzels: regular price / unit cost",
+              "3.95 / 1.92"
+            ],
+            [
+              "Green Valley Pretzels: promo weeks in training",
+              "30 of 124"
+            ],
+            [
+              "Green Valley Pretzels: mean units, promo vs regular weeks",
+              "97 vs 50"
+            ],
+            [
+              "Green Valley Pretzels: receipts containing it",
+              "1,743"
+            ],
+            [
+              "Red Fox Domestic Lager: regular price / unit cost",
+              "8.57 / 4.40"
+            ],
+            [
+              "Red Fox Domestic Lager: promo weeks in training",
+              "15 of 124"
+            ],
+            [
+              "Red Fox Domestic Lager: mean units, promo vs regular weeks",
+              "174 vs 140"
+            ],
+            [
+              "Red Fox Domestic Lager: receipts containing it",
+              "3,098"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Dual graph",
+          "summary": "7 SKU links can carry this campaign's spillover",
+          "metrics": [
+            [
+              "Green Valley Pretzels: substitutes / complements",
+              "2 / 1"
+            ],
+            [
+              "Green Valley Pretzels: SKUs it can affect",
+              "3"
+            ],
+            [
+              "Green Valley Pretzels: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Green Valley Pretzels: max VIF, all promos then neighbours",
+              "68.9 then 5.1"
+            ],
+            [
+              "Red Fox Domestic Lager: substitutes / complements",
+              "3 / 1"
+            ],
+            [
+              "Red Fox Domestic Lager: SKUs it can affect",
+              "4"
+            ],
+            [
+              "Red Fox Domestic Lager: neighbour precision / recall vs truth",
+              "100% / 100%"
+            ],
+            [
+              "Red Fox Domestic Lager: max VIF, all promos then neighbours",
+              "68.9 then 4.0"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Bayesian model",
+          "summary": "sign-constrained posterior; ridge gets 0 of these signs wrong",
+          "metrics": [
+            [
+              "Green Valley Pretzels: price elasticity, estimate (90%) vs truth",
+              "-2.21 (-2.57 to -1.88) vs -2.18"
+            ],
+            [
+              "Green Valley Pretzels: mean cannibalization it causes, estimate vs truth (2 links)",
+              "-0.108 vs -0.126"
+            ],
+            [
+              "Green Valley Pretzels: mean halo it causes, estimate vs truth (1 links)",
+              "0.199 vs 0.186"
+            ],
+            [
+              "Red Fox Domestic Lager: price elasticity, estimate (90%) vs truth",
+              "-0.90 (-1.25 to -0.54) vs -1.10"
+            ],
+            [
+              "Red Fox Domestic Lager: mean cannibalization it causes, estimate vs truth (3 links)",
+              "-0.100 vs -0.100"
+            ],
+            [
+              "Red Fox Domestic Lager: mean halo it causes, estimate vs truth (1 links)",
+              "0.183 vs 0.219"
+            ],
+            [
+              "Cross-effect MAE on these links",
+              "0.027"
+            ],
+            [
+              "Wrong-sign links: Bayesian / ridge",
+              "0 / 0"
+            ],
+            [
+              "Worst R-hat of these parameters",
+              "1.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Holdout forecast",
+          "summary": "weeks 125 to 156, lowest RMSE: Bayesian",
+          "metrics": [
+            [
+              "SKUs scored (promoted and affected)",
+              "7"
+            ],
+            [
+              "Bayesian: RMSE / MAE / WAPE",
+              "22.6 / 16.7 / 16.7%"
+            ],
+            [
+              "Ridge: RMSE / MAE / WAPE",
+              "23.9 / 17.3 / 17.2%"
+            ],
+            [
+              "Poisson: RMSE / MAE / WAPE",
+              "26.7 / 19.7 / 19.7%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Campaign simulation",
+          "summary": "expected net margin -243 per week",
+          "metrics": [
+            [
+              "Margin: incremental units",
+              "+227.3"
+            ],
+            [
+              "Margin: discount subsidy",
+              "-342.8"
+            ],
+            [
+              "Margin: cannibalization",
+              "-127.5"
+            ],
+            [
+              "Margin: halo",
+              "+0.0"
+            ],
+            [
+              "Margin: residual spillover",
+              "+0.3"
+            ],
+            [
+              "Net margin change per week (90%)",
+              "-242.7 (-328.1 to -162.4)"
+            ],
+            [
+              "Promoted unit lift",
+              "76%"
+            ],
+            [
+              "Units: promoted / cannibalized / halo",
+              "+142 / -43 / +0"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT (CANNIBALIZATION TRAP), mainly cannibalization",
+          "metrics": [
+            [
+              "P(net margin change > 0)",
+              "0.00 (threshold 0.80)"
+            ],
+            [
+              "Verdict",
+              "REJECT (CANNIBALIZATION TRAP)"
+            ],
+            [
+              "Main reason if rejected",
+              "cannibalization"
+            ],
+            [
+              "Net margin change under ground truth",
+              "-281.0"
+            ],
+            [
+              "Decision agrees with ground truth",
+              "yes"
+            ]
+          ]
+        }
+      ],
+      "result": {
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "prob_positive": 0.0,
+        "expected_net": -242.72789840387478,
+        "true_net": -280.9935475612678,
+        "correct": true
+      }
+    }
+  ]
+}

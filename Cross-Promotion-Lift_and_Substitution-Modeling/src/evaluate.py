@@ -43,18 +43,24 @@ def recovery(truth: np.ndarray, estimate: np.ndarray, learned: np.ndarray, sign:
             "learned_edges": int(learned.sum())}
 
 
+def true_net(engine: PromoEngine, truth, campaign: dict[str, float]) -> float:
+    """Weekly net margin change of a campaign under the data-generating parameters."""
+    base = (truth["alpha"] + truth["theta"] @ np.array([engine.cfg["data"]["train_weeks"] / 156.0, 0, 0, 0]))[None]
+    gamma = {k: truth[f"gamma_{k}"][None] for k in ("sub", "comp", "lowrank")}
+    return float(simulate_campaign(base, truth["beta"][None], gamma, engine.price, engine.cost,
+                                   {engine.position(s): d for s, d in campaign.items()},
+                                   engine.cfg["data"]["ref_depth"])["net"][0])
+
+
 def decision_audit(engine: PromoEngine, truth, depth: float = 0.25) -> dict:
     """Compare approve/reject calls for single-SKU promotions with the data-generating truth."""
     n = len(engine.skus)
-    base = (truth["alpha"] + truth["theta"] @ np.array([engine.cfg["data"]["train_weeks"] / 156.0, 0, 0, 0]))[None]
-    gamma = {k: truth[f"gamma_{k}"][None] for k in ("sub", "comp", "lowrank")}
     approve, actual = np.zeros(n, bool), np.zeros(n)
     estimate = np.zeros(n)
     for i, sku_id in enumerate(engine.skus.sku_id):
         net = engine.simulate_raw({sku_id: depth})["net"]
         approve[i], estimate[i] = (net > 0).mean() >= engine.cfg["business"]["tau_prob"], net.mean()
-        actual[i] = simulate_campaign(base, truth["beta"][None], gamma, engine.price, engine.cost, {i: depth},
-                                      engine.cfg["data"]["ref_depth"])["net"][0]
+        actual[i] = true_net(engine, truth, {sku_id: depth})
     return {"discount_depth": depth, "approved": int(approve.sum()), "truly_profitable": int((actual > 0).sum()),
             "approved_and_profitable": int((approve & (actual > 0)).sum()),
             "approved_but_loses": int((approve & (actual <= 0)).sum()),

@@ -36,6 +36,7 @@ step 4 "train models";             run python -m src.models.bayesian_cross_promo
                                    run python -m src.models.baselines
 step 5 "evaluate + visualise";     run python -m src.evaluate
                                    run python -m src.visualize
+                                   run python -m src.flow --update-readme
 step 6 "pytest";                   run python -m pytest -q tests/test_pipeline.py -p no:cacheprovider
 step 7 "API + UI screenshots";     run python tests/capture_screenshots.py
 step 8 "summary";                  run python -m src.summary

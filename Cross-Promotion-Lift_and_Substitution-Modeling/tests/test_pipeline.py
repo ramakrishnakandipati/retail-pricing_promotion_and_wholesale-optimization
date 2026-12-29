@@ -124,3 +124,19 @@ def test_swagger_and_missing_sku(client):
     assert client.get("/apidocs/").status_code == 200
     assert len(client.get("/apispec_1.json").get_json()["paths"]) == 5
     assert client.get("/api/v1/sku/NOPE/graph").status_code == 404
+
+
+def test_end_to_end_flows(engine):
+    flows = engine.metrics("flow_examples")["flows"]
+    assert sorted((f["type"], f["number"]) for f in flows) == sorted(
+        (kind, n) for kind in ("approve", "cannibal", "subsidy", "multi") for n in (1, 2))
+    for flow in flows:
+        assert [s["stage"] for s in flow["stages"]] == [1, 2, 3, 4, 5, 6]
+        assert all(s["metrics"] for s in flow["stages"])
+        out = engine.simulate(flow["campaign"])
+        assert flow["result"]["verdict"] == out["verdict"]
+        assert flow["result"]["expected_net"] == pytest.approx(out["net_profit"]["mean"])
+        if flow["type"] == "approve":
+            assert out["verdict"] == "APPROVE"
+        if flow["type"] in ("cannibal", "subsidy"):
+            assert out["rejection_driver"] == {"cannibal": "cannibalization", "subsidy": "discount subsidy"}[flow["type"]]

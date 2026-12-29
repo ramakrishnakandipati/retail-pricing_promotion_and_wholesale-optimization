@@ -1,4 +1,4 @@
-"""Five-tab retail workbench over the trained posterior (same inference engine as the REST API)."""
+"""Six-tab retail workbench over the trained posterior (same inference engine as the REST API)."""
 from __future__ import annotations
 
 import sys
@@ -12,6 +12,7 @@ import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
+from src.flow import EXAMPLE_HEADERS, FLOW_TYPES, STAGES, examples_table  # noqa: E402
 from src.optimizer import COMPONENTS  # noqa: E402
 from src.serving import PromoEngine  # noqa: E402
 from src.utils import load_config, nvidia_smi, out_dir  # noqa: E402
@@ -63,9 +64,47 @@ def roi_view(frame: pd.DataFrame) -> pd.DataFrame:
         "Verdict": frame.verdict, "False Winner": frame.false_winner.map({True: "⚠ yes", False: ""})})
 
 
+def waterfall_figure(result: dict) -> go.Figure:
+    """Margin decomposition of a ``PromoEngine.simulate`` result with 90% posterior bands."""
+    parts = [result["margin"][k] for k in COMPONENTS] + [result["net_profit"]]
+    means = [p["mean"] for p in parts]
+    ends = list(np.cumsum(means[:-1])) + [means[-1]]
+    x = [f"{name}<br><b>{m:+,.0f}</b>"
+         for name, m in zip([LABELS[k] for k in COMPONENTS] + ["Net margin change"], means)]
+    fig = go.Figure(go.Waterfall(
+        x=x, y=means, measure=["relative"] * len(COMPONENTS) + ["total"],
+        increasing={"marker": {"color": GREEN}}, decreasing={"marker": {"color": RED}},
+        totals={"marker": {"color": BLUE}}))
+    fig.add_trace(go.Scatter(x=x, y=ends, mode="markers", marker={"color": "#191919", "size": 1},
+                             showlegend=False, hoverinfo="skip", error_y={
+                                 "type": "data", "symmetric": False,
+                                 "array": [p["p95"] - p["mean"] for p in parts],
+                                 "arrayminus": [p["mean"] - p["p05"] for p in parts]}))
+    fig.update_layout(height=430, showlegend=False, yaxis_title="Contribution margin ($)",
+                      title="Margin decomposition with 90% posterior bands", margin={"t": 50})
+    return fig
+
+
+def render_flow(flow: dict) -> None:
+    res = flow["result"]
+    st.markdown(f"#### {flow['title']}")
+    banner = (f"**{res['verdict']}** · P(net > 0) = {res['prob_positive']:.2f} · agrees with ground truth: "
+              f"{'yes' if res['correct'] else 'no'}")
+    (st.success if res["verdict"] == "APPROVE" else st.error)(banner)
+    nodes = "".join(f's{s["stage"]} [label="{s["stage"]}. {s["name"]}\\n{s["summary"]}"];' for s in flow["stages"])
+    st.graphviz_chart("digraph { rankdir=TB; node [shape=box, style=rounded, fontsize=11, width=6]; "
+                      f"{nodes} s1->s2->s3->s4->s5->s6; }}", width="content")
+    for stage in flow["stages"]:
+        st.markdown(f"##### Stage {stage['stage']}: {stage['name']}")
+        table(pd.DataFrame(stage["metrics"], columns=["Metric", "Value"]), height=38 + 35 * len(stage["metrics"]))
+        if stage["name"] == "Campaign simulation":
+            st.plotly_chart(waterfall_figure(engine.simulate(flow["campaign"])), key=f"flow_{flow['slug']}")
+
+
 st.title("Cross-Promotion Lift and Substitution Workbench")
-overview, explorer, simulator, calendar_tab, theory = st.tabs(
-    ["Executive Overview", "Dual-Graph Explorer", "Promotion Simulator", "Calendar Optimizer", "Model Theory"])
+overview, explorer, simulator, calendar_tab, theory, flow_tab = st.tabs(
+    ["Executive Overview", "Dual-Graph Explorer", "Promotion Simulator", "Calendar Optimizer", "Model Theory",
+     "End-to-End Flow"])
 
 with overview:
     acc, rec = report["accuracy"], report["recovery"]
@@ -177,22 +216,7 @@ with simulator:
                                                ("cannibalization", "Cannibalized units"),
                                                ("halo", "Halo units"), ("spillover", "Spillover units"))):
             column.metric(title, f"{result['units'][key]['mean']:+,.0f}")
-        parts = [result["margin"][k] for k in COMPONENTS] + [net]
-        means = [p["mean"] for p in parts]
-        ends = list(np.cumsum(means[:-1])) + [net["mean"]]
-        x = [f"{name}<br><b>{m:+,.0f}</b>"
-             for name, m in zip([LABELS[k] for k in COMPONENTS] + ["Net margin change"], means)]
-        fig = go.Figure(go.Waterfall(
-            x=x, y=means, measure=["relative"] * len(COMPONENTS) + ["total"],
-            increasing={"marker": {"color": GREEN}}, decreasing={"marker": {"color": RED}},
-            totals={"marker": {"color": BLUE}}))
-        fig.add_trace(go.Scatter(x=x, y=ends, mode="markers", marker={"color": "#191919", "size": 1},
-                                 showlegend=False, hoverinfo="skip", error_y={
-                                     "type": "data", "symmetric": False,
-                                     "array": [p["p95"] - p["mean"] for p in parts],
-                                     "arrayminus": [p["mean"] - p["p05"] for p in parts]}))
-        fig.update_layout(height=430, showlegend=False, yaxis_title="Contribution margin ($)",
-                          title="Margin decomposition with 90% posterior bands", margin={"t": 50})
+        fig = waterfall_figure(result)
         st.plotly_chart(fig, key="waterfall")
         left, right = st.columns(2)
         with left:
@@ -227,3 +251,18 @@ with calendar_tab:
 
 with theory:
     st.markdown((ROOT / "docs" / "MATHEMATICAL_FORMULATION.md").read_text(encoding="utf-8"))
+
+with flow_tab:
+    flows = engine.metrics("flow_examples")
+    st.markdown(" → ".join(f"**{i}. {name}**" for i, name in enumerate(STAGES, 1)))
+    st.subheader("Overall metrics by stage")
+    table(pd.DataFrame(flows["overall"], columns=["Stage", "Metric", "Value"]),
+          height=38 + 35 * len(flows["overall"]))
+    st.subheader("All examples")
+    table(pd.DataFrame(examples_table(flows["flows"]), columns=EXAMPLE_HEADERS),
+          height=38 + 35 * len(flows["flows"]))
+    st.subheader("Stage-by-stage flows")
+    st.caption("Margins are weekly. " + " ".join(f"{name}: {rule}." for name, _, rule in FLOW_TYPES.values()))
+    for panel, flow in zip(st.tabs([f["label"] for f in flows["flows"]]), flows["flows"]):
+        with panel:
+            render_flow(flow)
