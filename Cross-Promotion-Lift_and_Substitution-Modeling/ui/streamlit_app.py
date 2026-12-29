@@ -1,6 +1,7 @@
 """Six-tab retail workbench over the trained posterior (same inference engine as the REST API)."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -250,7 +251,9 @@ with calendar_tab:
     st.plotly_chart(fig, key="false_winner")
 
 with theory:
-    st.markdown((ROOT / "docs" / "MATHEMATICAL_FORMULATION.md").read_text(encoding="utf-8"))
+    # the doc uses ```math fences so GitHub renders it; Streamlit needs $$ blocks
+    theory = (ROOT / "docs" / "MATHEMATICAL_FORMULATION.md").read_text(encoding="utf-8")
+    st.markdown(re.sub(r"```math\n(.*?)\n```", r"$$\n\1\n$$", theory, flags=re.S))
 
 with flow_tab:
     flows = engine.metrics("flow_examples")
