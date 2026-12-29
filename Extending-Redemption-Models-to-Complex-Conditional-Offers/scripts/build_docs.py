@@ -7,7 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 
+from readme_sections import architecture, comparison, metrics, stages, walk  # noqa: E402
 from src.formulas import FORMULAS  # noqa: E402
 from src.utils import load_config, out_dir, read_json  # noqa: E402
 
@@ -89,6 +91,7 @@ def flows(cfg) -> str:
             summary = s["summary"].replace('"', "'").replace("$", "USD ")
             lines.append(f'  s{s["stage"]}["{s["stage"]}. {s["name"]}<br/>{summary}"]')
         lines += ["  s1 --> s2 --> s3 --> s4 --> s5 --> s6", "```", ""]
+        lines += walk(f)
         for s in f["stages"]:
             lines += [f"**Stage {s['stage']}: {s['name']}**", "", *table(["Metric", "Value"], s["metrics"]), ""]
         lines += [f"![{f['label']}](outputs/screenshots/flow_{f['slug']}.png)"]
@@ -105,28 +108,6 @@ def splice(path: Path, name: str, body: str) -> None:
         handle.write(text)
 
 
-def comparison(cfg: dict) -> str:
-    result = read_json(out_dir(cfg, "metrics") / "model_comparison.json")
-    titles = {"baseline": "Stage 2: baseline spend on control trips",
-              "qualification": "Stage 4: tier qualification",
-              "bunching": "Stage 4: amount above a spend threshold",
-              "choice": "Stage 4: bundle choice",
-              "incrementality": "Stage 5: extra spend per exposed spend-offer trip",
-              "decision": "Stage 6: decision rules over every candidate offer and segment"}
-    lines = ["## Model comparison", "",
-             "Every model against simpler alternatives on the same holdout (`python -m src.model_comparison`)."]
-    for key, title in titles.items():
-        rows = result[key]
-        columns = list(rows[0])
-        lines += ["", f"### {title}", "", "| " + " | ".join(c.replace("_", " ") for c in columns) + " |",
-                  "|" + "---|" * len(columns)]
-        for row in rows:
-            cells = ["-" if row[c] is None else f"{row[c]:.4g}" if isinstance(row[c], float) else str(row[c])
-                     for c in columns]
-            lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join(lines)
-
-
 def main() -> None:
     cfg = load_config()
     for name in ("README.md", "ARCHITECTURE.md"):
@@ -134,6 +115,8 @@ def main() -> None:
         splice(ROOT / name, "results", results(cfg))
         splice(ROOT / name, "flows", flows(cfg))
         splice(ROOT / name, "comparison", comparison(cfg))
+        for marker, build in (("architecture", architecture), ("stages", stages), ("metrics", metrics)):
+            splice(ROOT / name, marker, build(cfg))
         print(f"updated {name}")
 
 
