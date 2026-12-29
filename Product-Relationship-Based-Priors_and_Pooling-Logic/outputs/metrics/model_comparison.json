@@ -1,0 +1,46 @@
+{
+  "warm": {
+    "Per-SKU OLS (no correction)": {
+      "mae": 1.376838583741029,
+      "rmse": 1.4270025972031313
+    },
+    "Per-SKU control function (no pooling)": {
+      "mae": 0.1644729433162112,
+      "rmse": 0.21991025198578867
+    },
+    "Taxonomy baseline (SVI)": {
+      "mae": 0.08514898823801371,
+      "rmse": 0.10817049198783742
+    },
+    "Taxonomy baseline (NUTS)": {
+      "mae": 0.0851753290235506,
+      "rmse": 0.10853086110879813
+    },
+    "Graph-CAR (SVI)": {
+      "mae": 0.08361144556427588,
+      "rmse": 0.10708323014864202
+    },
+    "Graph-CAR (NUTS)": {
+      "mae": 0.08304673321137784,
+      "rmse": 0.1062820039568095
+    }
+  },
+  "cold": {
+    "Catalogue mean of warm SKUs": {
+      "mae": 0.570885415957859,
+      "rmse": 0.6508972407038163
+    },
+    "Department mean": {
+      "mae": 0.5598111515888317,
+      "rmse": 0.6374285751535517
+    },
+    "Taxonomy baseline": {
+      "mae": 0.5655618244430118,
+      "rmse": 0.644336322994594
+    },
+    "Graph-CAR": {
+      "mae": 0.3830184754375144,
+      "rmse": 0.45770691784904605
+    }
+  }
+}
