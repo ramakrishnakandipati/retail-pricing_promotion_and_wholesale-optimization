@@ -1,0 +1,107 @@
+{
+  "stages": {
+    "graph": {
+      "timestamp": "2026-12-28T18:48:01",
+      "cpu_requested": false,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3090",
+        "driver": "617.24",
+        "memory_total_mb": 24576,
+        "memory_used_mb": 4259
+      },
+      "torch": {
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "available": true,
+        "device": "NVIDIA GeForce RTX 3090",
+        "peak_allocated_mb": 519.6
+      }
+    },
+    "first_stage": {
+      "timestamp": "2026-12-28T18:48:07",
+      "cpu_requested": false,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3090",
+        "driver": "617.24",
+        "memory_total_mb": 24576,
+        "memory_used_mb": 4083
+      },
+      "torch": {
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "available": true,
+        "device": "NVIDIA GeForce RTX 3090",
+        "peak_allocated_mb": 546.1
+      }
+    },
+    "train_taxonomy": {
+      "timestamp": "2026-12-28T18:53:49",
+      "cpu_requested": false,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3090",
+        "driver": "617.24",
+        "memory_total_mb": 24576,
+        "memory_used_mb": 7022
+      },
+      "torch": {
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "available": true,
+        "device": "NVIDIA GeForce RTX 3090",
+        "peak_allocated_mb": 954.2
+      },
+      "jax": {
+        "version": "0.12.2",
+        "backend": "gpu",
+        "devices": [
+          "cuda:0"
+        ],
+        "peak_allocated_mb": 1280.5
+      }
+    },
+    "train_graph_car": {
+      "timestamp": "2026-12-28T19:00:15",
+      "cpu_requested": false,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3090",
+        "driver": "617.24",
+        "memory_total_mb": 24576,
+        "memory_used_mb": 6155
+      },
+      "torch": {
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "available": true,
+        "device": "NVIDIA GeForce RTX 3090",
+        "peak_allocated_mb": 954.2
+      },
+      "jax": {
+        "version": "0.12.2",
+        "backend": "gpu",
+        "devices": [
+          "cuda:0"
+        ],
+        "peak_allocated_mb": 1002.8
+      }
+    },
+    "evaluate": {
+      "timestamp": "2026-12-28T19:00:23",
+      "cpu_requested": false,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3090",
+        "driver": "617.24",
+        "memory_total_mb": 24576,
+        "memory_used_mb": 4385
+      },
+      "torch": {
+        "version": "2.14.1+cu130",
+        "cuda": "13.0",
+        "available": true,
+        "device": "NVIDIA GeForce RTX 3090",
+        "peak_allocated_mb": 542.7
+      }
+    }
+  },
+  "peak_vram_mb": 1280.5,
+  "device_name": "NVIDIA GeForce RTX 3090"
+}

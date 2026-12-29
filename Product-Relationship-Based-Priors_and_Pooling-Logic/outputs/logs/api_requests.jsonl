@@ -1,0 +1,35 @@
+{"ts": "2026-12-28T19:00:36", "method": "GET", "path": "/health", "status": 200, "latency_ms": 54.06, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:00:36", "method": "GET", "path": "/api/v1/sku/SKU0000/neighbors", "status": 200, "latency_ms": 1.86, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:00:36", "method": "GET", "path": "/api/v1/sku/NOPE/neighbors", "status": 404, "latency_ms": 0.07, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:00:36", "method": "POST", "path": "/api/v1/predict/demand", "status": 200, "latency_ms": 0.72, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 47}
+{"ts": "2026-12-28T19:00:36", "method": "POST", "path": "/api/v1/predict/demand", "status": 200, "latency_ms": 0.85, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 47}
+{"ts": "2026-12-28T19:00:36", "method": "POST", "path": "/api/v1/predict/demand", "status": 400, "latency_ms": 0.1, "payload_keys": ["sku_id"], "payload_bytes": 21}
+{"ts": "2026-12-28T19:00:36", "method": "POST", "path": "/api/v1/predict/demand", "status": 404, "latency_ms": 0.11, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 49}
+{"ts": "2026-12-28T19:00:37", "method": "POST", "path": "/api/v1/cold-start/infer", "status": 200, "latency_ms": 234.21, "payload_keys": ["brand", "cost", "description", "dietary_tags", "price", "price_tier", "size"], "payload_bytes": 185}
+{"ts": "2026-12-28T19:00:37", "method": "POST", "path": "/api/v1/optimize/price", "status": 200, "latency_ms": 4.68, "payload_keys": ["min_margin", "sku_id"], "payload_bytes": 40}
+{"ts": "2026-12-28T19:00:37", "method": "POST", "path": "/api/v1/optimize/price", "status": 400, "latency_ms": 0.15, "payload_keys": ["price_band", "sku_id"], "payload_bytes": 38}
+{"ts": "2026-12-28T19:00:46", "method": "GET", "path": "/health", "status": 200, "latency_ms": 392.22, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:00:46", "method": "GET", "path": "/health", "status": 200, "latency_ms": 330.52, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:00:47", "method": "GET", "path": "/health", "status": 200, "latency_ms": 72.51, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:01:59", "method": "GET", "path": "/health", "status": 200, "latency_ms": 1022.66, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:01:59", "method": "GET", "path": "/api/v1/sku/SKU0000/neighbors", "status": 200, "latency_ms": 1.99, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:01:59", "method": "GET", "path": "/api/v1/sku/NOPE/neighbors", "status": 404, "latency_ms": 0.07, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:01:59", "method": "POST", "path": "/api/v1/predict/demand", "status": 200, "latency_ms": 0.88, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 47}
+{"ts": "2026-12-28T19:01:59", "method": "POST", "path": "/api/v1/predict/demand", "status": 200, "latency_ms": 0.93, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 47}
+{"ts": "2026-12-28T19:01:59", "method": "POST", "path": "/api/v1/predict/demand", "status": 400, "latency_ms": 0.09, "payload_keys": ["sku_id"], "payload_bytes": 21}
+{"ts": "2026-12-28T19:01:59", "method": "POST", "path": "/api/v1/predict/demand", "status": 404, "latency_ms": 0.11, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 49}
+{"ts": "2026-12-28T19:02:00", "method": "POST", "path": "/api/v1/cold-start/infer", "status": 200, "latency_ms": 469.3, "payload_keys": ["brand", "cost", "description", "dietary_tags", "price", "price_tier", "size"], "payload_bytes": 185}
+{"ts": "2026-12-28T19:02:00", "method": "POST", "path": "/api/v1/optimize/price", "status": 200, "latency_ms": 2.02, "payload_keys": ["min_margin", "sku_id"], "payload_bytes": 40}
+{"ts": "2026-12-28T19:02:00", "method": "POST", "path": "/api/v1/optimize/price", "status": 400, "latency_ms": 0.17, "payload_keys": ["price_band", "sku_id"], "payload_bytes": 38}
+{"ts": "2026-12-28T19:02:19", "method": "GET", "path": "/health", "status": 200, "latency_ms": 60.38, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:02:19", "method": "GET", "path": "/health", "status": 200, "latency_ms": 57.39, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:03:06", "method": "GET", "path": "/health", "status": 200, "latency_ms": 39.43, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:03:06", "method": "GET", "path": "/api/v1/sku/SKU0000/neighbors", "status": 200, "latency_ms": 1.83, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:03:06", "method": "GET", "path": "/api/v1/sku/NOPE/neighbors", "status": 404, "latency_ms": 0.06, "payload_keys": [], "payload_bytes": 0}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/predict/demand", "status": 200, "latency_ms": 0.63, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 47}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/predict/demand", "status": 200, "latency_ms": 0.52, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 47}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/predict/demand", "status": 400, "latency_ms": 0.06, "payload_keys": ["sku_id"], "payload_bytes": 21}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/predict/demand", "status": 404, "latency_ms": 0.07, "payload_keys": ["price", "sku_id", "store"], "payload_bytes": 49}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/cold-start/infer", "status": 200, "latency_ms": 209.21, "payload_keys": ["brand", "cost", "description", "dietary_tags", "price", "price_tier", "size"], "payload_bytes": 185}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/optimize/price", "status": 200, "latency_ms": 4.73, "payload_keys": ["min_margin", "sku_id"], "payload_bytes": 40}
+{"ts": "2026-12-28T19:03:06", "method": "POST", "path": "/api/v1/optimize/price", "status": 400, "latency_ms": 0.14, "payload_keys": ["price_band", "sku_id"], "payload_bytes": 38}

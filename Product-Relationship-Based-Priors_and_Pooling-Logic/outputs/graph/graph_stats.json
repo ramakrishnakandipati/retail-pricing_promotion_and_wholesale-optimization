@@ -1,0 +1,17 @@
+{
+  "n_warm": 540,
+  "n_cold": 60,
+  "n_edges": 13142,
+  "density": 0.09030440459011888,
+  "degree_min": 4.6825064569711685,
+  "degree_mean": 7.675116319554271,
+  "degree_max": 12.020656764507294,
+  "cold_degree_mean": 9.96929818118612,
+  "min_neighbors": 34,
+  "edges_per_modality": {
+    "emb": 4915,
+    "pmi": 5200,
+    "attr": 5201
+  },
+  "symmetric": true
+}

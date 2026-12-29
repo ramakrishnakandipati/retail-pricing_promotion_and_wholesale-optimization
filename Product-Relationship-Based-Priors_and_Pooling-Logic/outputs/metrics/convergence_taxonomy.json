@@ -1,0 +1,9 @@
+{
+  "max_rhat": 1.0059457929198077,
+  "min_ess_bulk": 611.7534248381162,
+  "divergences": 0,
+  "svi_seconds": 6.81,
+  "nuts_seconds": 327.79,
+  "draws": 4000,
+  "svi_vs_nuts_beta_mae": 0.006763236649262537
+}

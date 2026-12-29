@@ -1,0 +1,50 @@
+seed: 42
+paths:
+  outputs: outputs
+
+data:
+  n_skus: 600
+  cold_fraction: 0.10
+  n_stores: 20
+  n_weeks: 104
+  holdout_weeks: 12
+  n_baskets: 200000
+  archetype_strength: 0.85   # weight of the cross-taxonomy archetype in true elasticity (rest: taxonomy)
+  noise_idio: 0.55           # store-week log-demand noise
+  noise_common: 0.20         # sku-week demand shock that also moves price (endogeneity)
+  price_response: 0.40       # how strongly price reacts to that shock
+  p_text_signal: 0.75        # probability a description phrase matches the true archetype
+
+graph:
+  encoder: sentence-transformers/all-MiniLM-L6-v2
+  top_k: 15
+  attr_top_k: 15
+  pmi_top_k: 15
+  c_min: 5
+  k_min: 3
+  alpha: {emb: 0.40, pmi: 0.35, attr: 0.25}
+
+model:
+  num_warmup: 1000
+  num_samples: 1000
+  num_chains: 4
+  target_accept: 0.85
+  max_tree_depth: 10
+  svi_steps: 6000
+  svi_lr: 0.02
+  svi_samples: 2000
+
+business:
+  price_band: 0.20     # +/- around current shelf price
+  min_margin: 0.15
+  price_grid: 401
+  opt_draws: 1000
+
+scenarios:
+  taxonomy:            # sanity check: elasticity follows the taxonomy, not the archetypes
+    data:
+      archetype_strength: 0.0
+
+serving:
+  api_port: 5055
+  ui_port: 8599
