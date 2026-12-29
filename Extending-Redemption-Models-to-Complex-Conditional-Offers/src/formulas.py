@@ -1,0 +1,168 @@
+"""Single source of the equations and parameter tables: the UI renders it, the docs are generated from it."""
+
+FORMULAS = r"""
+### 1. Structural offer decomposition
+
+#### Threshold distance
+
+$$\Delta B_{u,m} = \max\left(0,\; T_m - \hat{B}^0_{u,t}\right)$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $\Delta B_{u,m}$ | $[0,\infty)$, $ or units | Stretch needed to unlock tier $m$; 0 marks an organic qualifier |
+| $T_m$ | $(0,\infty)$, $ or units | Threshold of tier $m$ |
+| $\hat{B}^0_{u,t}$ | $[0,\infty)$, $ or units | Predicted unpromoted basket spend or category quantity on trip $t$ |
+
+#### Marginal discount rate
+
+$$r_{marg,u,m} = \frac{R_m}{\Delta B_{u,m} + \epsilon}$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $r_{marg,u,m}$ | $(0,\infty)$, dollars per dollar | Savings rate earned on the stretch alone |
+| $R_m$ | $(0,\infty)$, $ | Reward at tier $m$; a $d_m$ percent-off offer has $R_m = d_m T_m$ (times unit price for unit hurdles) |
+| $\epsilon$ | $10^{-2}$ | Floor that keeps organic qualifiers finite |
+
+For unit hurdles $\Delta B$ is multiplied by the category unit price, so the rate stays dollars per dollar.
+The network receives $\ln(1 + r_{marg})$ because the raw value reaches $R_m/\epsilon$.
+
+#### Hurdle complexity score
+
+$$H_m = w_1 I(\text{MultiCategory}_m) + w_2 I(\text{ExactSKU}_m) + w_3 \ln(1 + T_{m,units})$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $H_m$ | $[0,\infty)$ | Search and attention friction of qualifying |
+| $I(\cdot)$ | $\{0,1\}$ | 1 when the condition holds |
+| $T_{m,units}$ | units | Distinct unit count required (0 for spend hurdles) |
+| $w_1, w_2, w_3$ | $0.5, 1.0, 0.3$ | Friction weights |
+
+#### Bundle price advantage
+
+$$\Delta P_B = \left(\sum_{k \in B} P_k - P_{bundle}\right)\left(1 + PMI(B)\right), \qquad PMI(B) = \ln\frac{P(B)}{\prod_{k \in B} P(k)}$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $\Delta P_B$ | $ | Affinity-adjusted saving of the bundle over its components |
+| $P_k$ | $ | Regular price of component $k$ |
+| $P_{bundle}$ | $ | Fixed bundle price |
+| $P(B), P(k)$ | $[0,1]$ | Share of receipts holding all of $B$, or item $k$ |
+| $PMI(B)$ | nats | Natural co-purchase affinity of the components |
+
+### 2. Two-part hurdle and threshold bunching
+
+#### Part 1: tier qualification
+
+$$P(B_{u,t} \ge T_m \mid x_{u,t}, Offer_m) = 1 - (1 - P^0_{u,m})\left(1 - \sigma\left(f_\theta\left(\hat{B}^0_{u,t}, \Delta B_{u,m}, r_{marg,u,m}, H_m, \eta_u\right)\right)\right), \quad \sigma(z) = \frac{1}{1+e^{-z}}$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $B_{u,t}$ | $ or units | Realized basket of shopper $u$ on trip $t$ |
+| $P^0_{u,m}$ | $[0,1]$ | Chance of clearing $T_m$ with no offer, from control-trip residuals; set to 0 for unit hurdles, where a Poisson floor was too coarse |
+| $f_\theta$ | $\mathbb{R}$ | Network, non-decreasing in $r_{marg}$, non-increasing in $\Delta B$ and $H$ |
+| $\eta_u$ | $\mathbb{R}$ | Shopper promotion-sensitivity embedding (segment prior plus shrunk shopper offset) |
+| $\sigma$ | $(0,1)$ | Logistic link; $\sigma(f_\theta)$ is the chance the offer moves a shopper who would have fallen short |
+
+**Departure from the original specification**, which set $P = \sigma(f_\theta)$. That form let offer features push
+the probability of clearing a threshold through ordinary variation towards zero, and was miscalibrated.
+
+#### Part 2: excess spend above the threshold, $E_{u,t} = B_{u,t} - T_m \ge 0$
+
+$$p(E \mid B \ge T_m) = \pi_{bunch}(z)\,\mathrm{HalfNormal}(E;\sigma_0) + \left(1-\pi_{bunch}(z)\right)\mathrm{Gamma}(E;\alpha(z),\beta(z))$$
+
+$$E[E \mid B \ge T_m] = \pi_{bunch}(z)\sqrt{\frac{2}{\pi}}\,\sigma_0 + \left(1-\pi_{bunch}(z)\right)\frac{\alpha(z)}{\beta(z)}$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $E_{u,t}$ | $[0,\infty)$ | Spend or units beyond the threshold |
+| $\pi_{bunch}(z)$ | $(0,1)$ | Chance a qualifier adds filler only and lands just above $T_m$ |
+| $\sigma_0$ | $[0.5, 2.0]$ | Width of the bunching spike (learned, one per hurdle type) |
+| $\alpha(z), \beta(z)$ | $\alpha \ge 1$, $\beta > 0$ | Gamma shape and rate of organic overspend |
+| $z_{u,t}$ | vector | Baseline state and decomposed offer features |
+
+Unit excess is dequantized with uniform noise during fitting and shifted back by 0.5 on output.
+
+### 3. Nested logit bundle choice
+
+Nest $A$ holds individual items (and all of them bought separately), nest $B$ the duo and trio bundles.
+
+#### Bundle utility
+
+$$V_{u,B} = \sum_{k \in B}\alpha_{u,k} + \delta_{synergy} - \beta_{u,p}P_{bundle} - \gamma_{friction}I(\text{Unwanted}_u \in B)$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $V_{u,B}$ | utils | Deterministic utility of bundle $B$ |
+| $\alpha_{u,k}$ | $\mathbb{R}$ | Intrinsic utility of item $k$: item intercept, segment offset and category affinity |
+| $\delta_{synergy}$ | $\mathbb{R}$ | Value of buying a named combo (one per segment) |
+| $\beta_{u,p}$ | $>0$, utils per $ | Price sensitivity |
+| $\gamma_{friction}$ | $\ge 0$ | Penalty when the bundle forces an item with affinity below $\tau_{min}$ |
+
+#### Inclusive value and choice probability
+
+$$I_{u,N} = \ln\sum_{j \in N}\exp\left(\frac{V_{u,j}}{\lambda_N}\right), \quad N \in \{A,B\}$$
+
+$$P_u(\text{Bundle } B) = \frac{\exp(V_{u,B}/\lambda_B)}{\exp(I_{u,B})} \cdot \frac{\exp(\lambda_B I_{u,B})}{1 + \exp(\lambda_A I_{u,A}) + \exp(\lambda_B I_{u,B})}$$
+
+| Symbol | Domain / units | Economic meaning |
+|---|---|---|
+| $I_{u,N}$ | utils | Expected maximum utility of nest $N$ |
+| $\lambda_N$ | $(0,1]$ | Dissimilarity; near 0 means close substitutes within the nest |
+| $P_u$ | $(0,1)$ | Probability the shopper picks the bundle |
+| $1$ in the denominator | | No-purchase option with utility 0. **Added to the original specification**: without it total demand is fixed and a bundle cannot grow the category |
+
+### 4. Incrementality and guardrails
+
+#### Bunching calibration error
+
+$$BCE = \left|\hat{P}\left(B_{u,t} \in [T_m, 1.05\,T_m]\right) - P_{obs}\left(B_{u,t} \in [T_m, 1.05\,T_m]\right)\right|$$
+
+| Symbol | Domain | Meaning |
+|---|---|---|
+| $\hat{P}$ | $[0,1]$ | Model mass in the 5% window above $T_m$ (at least one unit for unit hurdles) |
+| $P_{obs}$ | $[0,1]$ | Observed share of holdout trips in that window |
+
+#### Organic subsidy rate
+
+$$OSR = \frac{\sum_{u,t} I(\hat{B}^0_{u,t} \ge T_m)\,P_{qual,u,m}\,R_m}{\sum_{u,t} P_{qual,u,m}\,R_m}$$
+
+| Symbol | Domain | Meaning |
+|---|---|---|
+| $OSR$ | $[0,1]$ | Share of reward dollars paid to shoppers whose baseline already cleared $T_m$ |
+| $P_{qual,u,m}$ | $[0,1]$ | Probability of being paid tier $m$ |
+
+This indicator form treats the baseline as certain and so **understates** subsidy: many shoppers clear the
+threshold through ordinary trip-to-trip variation. `osr_probabilistic` replaces
+$I(\cdot)P_{qual}$ with the probability of qualifying without the offer and is reported beside it.
+
+#### Expected incremental gross margin
+
+$$\Delta GM_{u,m} = E\left[\left(B_{u,t} - \hat{B}^0_{u,t}\right)\bar{m}_{cat}\right] - P_{qual,u,m}R_m$$
+
+The expectation is estimated from the shoppers the offer moves:
+
+$$E[B - B^0] = \sum_m (q_m - o_m)(T_m + \bar{E}^{move}_m) - (P_1 - P^0_1)\left[a + \kappa (T_1 - a)\right]$$
+
+| Symbol | Domain / units | Meaning |
+|---|---|---|
+| $\Delta GM_{u,m}$ | $ | Net expected margin per exposed shopper |
+| $\bar{m}_{cat}$ | $(0,1)$ | Gross margin share (0.38 store-wide) |
+| $q_m, o_m$ | $[0,1]$ | Chance that tier $m$ is the highest reached, with and without the offer |
+| $\bar{E}^{move}_m$ | $\ge 0$ | Excess above $T_m$ of a shopper who had to stretch |
+| $P_1, P^0_1$ | $[0,1]$ | Chance of reaching the first tier with and without the offer |
+| $a$ | $ or units | $E[Y \mid Y < T_1]$, mean no-offer outcome below the threshold |
+| $\kappa$ | $[0,1]$ | How close to the threshold moved shoppers already were, fitted on training outcomes |
+
+#### Bundle cannibalization ratio
+
+$$BCR = \frac{-\Delta Q_{a\,la\,carte}}{\Delta Q_{bundle}}$$
+
+| Symbol | Domain / units | Meaning |
+|---|---|---|
+| $\Delta Q_{bundle}$ | $>0$, units | Units sold through bundles |
+| $\Delta Q_{a\,la\,carte}$ | $\le 0$, units | Change in standalone component units |
+| $BCR$ | $[0,1]$ | 1 = pure cannibalization, 0 = fully incremental, below 0.65 = strong expansion |
+
+**Correction to the original specification.** It wrote $\Delta Q_b / (\Delta Q_b + \Delta Q_a)$, which divides
+by zero under pure cannibalization instead of giving 1. The ratio above matches the stated reading.
+"""

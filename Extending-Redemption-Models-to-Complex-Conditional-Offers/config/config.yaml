@@ -1,0 +1,72 @@
+seed: 42
+gpu:
+  use_gpu: true
+paths:
+  outputs: outputs
+
+data:
+  n_shoppers: 50000
+  n_skus: 1500
+  n_trips: 250000
+  n_bundle_events: 150000
+  n_days: 180
+  holdout_start_day: 150        # trips on or after this day are the time-based holdout
+  control_share: 0.20
+  categories:
+    Beverages:     {margin: 0.36, mean_price: 3.2}
+    Snacks:        {margin: 0.42, mean_price: 3.6}
+    Dairy:         {margin: 0.30, mean_price: 3.0}
+    Pantry:        {margin: 0.34, mean_price: 2.9}
+    Household:     {margin: 0.44, mean_price: 5.4}
+    Personal Care: {margin: 0.46, mean_price: 5.8}
+
+segments:            # generating truth for the synthetic data
+  Budget Stretchers:        {share: 0.35, spend: 45,  stretch: 0.8,  bunch: 0.75, beta: 0.85, delta: 0.20}
+  Organic Heavy Buyers:     {share: 0.20, spend: 110, stretch: -1.8, bunch: 0.20, beta: 0.40, delta: 0.05}
+  Promo Cherry-Pickers:     {share: 0.25, spend: 40,  stretch: 0.5,  bunch: 0.85, beta: 0.90, delta: 0.15}
+  Convenience Combo Buyers: {share: 0.20, spend: 38,  stretch: -0.8, bunch: 0.40, beta: 0.55, delta: 0.90}
+
+bundle_truth: {alpha_base: 1.4, seg_offset: [0.0, 0.1, -0.1, 0.05], affinity_weight: 0.8, gamma: 0.8, lambda_a: 0.7, lambda_b: 0.5}
+
+economics:
+  margin: 0.38                  # blended store margin for basket-spend offers
+  epsilon: 0.01                 # floor in the marginal discount rate
+  friction_weights: [0.5, 1.0, 0.3]   # multi-category, exact SKU, ln(1 + units)
+  affinity_min: 0.4             # tau_min: relative category affinity below this is an unwanted item
+
+guardrails:
+  tau_osr: 0.45
+  min_reward_rate: 0.02      # below this the training data holds no offers
+  max_reward_rate: 0.20
+  min_redemption: 0.10       # an offer almost nobody reaches rests on extrapolation
+  osr_constraint: indicator  # indicator (specified formula) or probabilistic
+
+baseline:
+  n_estimators: 400
+  max_depth: 6
+  learning_rate: 0.03
+  subsample: 0.8
+  folds: 5
+
+hurdle:
+  hidden: 64
+  epochs: 20
+  batch_size: 8192
+  lr: 0.005
+  embedding_l2: 1.0       # strong shrinkage: a shopper has only about four exposed trips
+
+nested_logit:
+  adam_steps: 400
+  adam_lr: 0.05
+  lbfgs_iters: 200
+
+optimizer:
+  population: 4000
+  threshold_range: [25, 180]   # support of the training thresholds
+  threshold_steps: 40
+  reward_steps: 25
+  chunk: 64
+
+serving:
+  api_port: 5001
+  ui_port: 8502
