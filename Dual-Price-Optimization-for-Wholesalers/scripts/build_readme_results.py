@@ -12,6 +12,7 @@ from src.utils import out_dir, read_json  # noqa: E402
 
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 FLOW_START, FLOW_END = "<!-- flows:start -->", "<!-- flows:end -->"
+CMP_START, CMP_END = "<!-- comparison:start -->", "<!-- comparison:end -->"
 
 
 def md(text: str) -> str:
@@ -22,6 +23,30 @@ def md(text: str) -> str:
 def table(header: list[str], rows: list[list[str]]) -> list[str]:
     return ["| " + " | ".join(header) + " |", "|" + "---|" * len(header),
             *("| " + " | ".join(md(c) for c in row) + " |" for row in rows)]
+
+
+def walkthrough(f: dict) -> list:
+    """Plain-language steps for one example, written from its own stage metrics."""
+    m = {k: v for stage in f["stages"] for k, v in stage["metrics"]}
+    elasticity = abs(float(m["Elasticity η, learned / true"].split("/")[0]))
+    steps = [
+        f"**Data.** {m['Channel / DMA / category']}. Unit cost and list price are {m['Unit cost c_w / list price']}. "
+        f"Weeks of history, with off-invoice and scan-back weeks in brackets: "
+        f"{m['Weeks of history (off-invoice / scan-back)']}.",
+        f"**Demand.** Learned and true elasticity are {m['Elasticity η, learned / true']}: a 1% higher shelf price "
+        f"costs about {elasticity:.1f}% of units.",
+        f"**Pass-through.** Estimated and planted rates are {m['τ+ estimated / planted']} for increases and "
+        f"{m['τ- estimated / planted']} for cuts. This is context; it does not set the terms.",
+        f"**Retailer response.** At the chosen terms the retailer's best shelf price is {m['Best shelf price p_r*']}. "
+        + (f"With the same wholesale price and no allowance it would be {m['Same p_w with no allowance']}; scan-back "
+           f"triggered: {m['Scan-back triggered (p_r* ≤ p_promo)']}." if f["terms"]["a_scan"] > 0
+           else "No scan-back is offered here."),
+        f"**Optimisation.** Of the candidate tuples (feasible in brackets), {m['Candidate tuples (feasible)']}, the "
+        f"solver picks wholesale price, off-invoice and scan-back of {m['Optimal p_w / a_off / a_scan']}.",
+        f"**Decision.** {f['verdict']}. The model predicts {money(f['predicted_change'])} per week against status quo; "
+        f"the true change is {money(f['true_change'])}, so the predicted direction was "
+        f"{'right' if f['correct'] else '**wrong**'}."]
+    return [f"{i}. {step.replace('$', chr(92) + '$')}" for i, step in enumerate(steps, 1)]
 
 
 def build_flow_section() -> str:
@@ -41,10 +66,80 @@ def build_flow_section() -> str:
         lines += ["", f"### {f['title']}", "", "```mermaid", "flowchart TD"]
         nodes = [f'  n{s["stage"]}["{s["stage"]}. {s["name"]}<br/>{s["summary"]}"]' for s in f["stages"]]
         lines += [*nodes, "  " + " --> ".join(f"n{s['stage']}" for s in f["stages"]), "```", "",
+                  *walkthrough(f), "",
                   *table(["Stage", "Metric", "Value"],
                          [[f"{s['stage']} {s['name']}" if i == 0 else "", k, v]
                           for s in f["stages"] for i, (k, v) in enumerate(s["metrics"])]), "",
                   f"![{f['label']} flow](outputs/screenshots/flow_{f['slug']}.png)"]
+    return "\n".join(lines)
+
+
+def build_comparison_section() -> str:
+    cmp = read_json(out_dir("metrics") / "model_comparison.json")
+    policy = read_json(out_dir("metrics") / "policy_report.json")
+    demand, ecm, shelf, decision = (cmp[k] for k in ("demand", "passthrough", "shelf_price", "decision"))
+    money_ = lambda v: f"${v:,.0f}"
+    opt = lambda v, key, fmt: format(v[key], fmt) if key in v else "n/a"
+    best_demand = min(demand, key=lambda k: demand[k]["wape"])
+    best_ecm = min((k for k in ecm if "tau_up_mae" in ecm[k]),
+                   key=lambda k: ecm[k]["tau_up_mae"] + ecm[k]["tau_down_mae"])
+    naive_profit = policy["policies"]["naive"]["wholesaler_profit"]
+    lines = ["Generated from `outputs/metrics/model_comparison.json` (`python -m src.evaluation.model_comparison`). "
+             "Every alternative is fitted on weeks 1-88 and judged on weeks 89-104 or on the ground-truth simulator.",
+             "", "```mermaid", "flowchart LR",
+             '  d["Demand: mean, per-pair regression,<br/>XGBoost, ElasticityNet"] --> r["Shelf price: naive markup,<br/>ECM forecast, best response"]',
+             '  e["Pass-through: none, pooled,<br/>per-channel, hierarchical ECM"] --> r',
+             '  r --> p["Decision: solver with each demand model,<br/>scored on true demand"]', "```",
+             "", "### Stage 2: demand models", "",
+             *table(["Model", "WAPE", "RMSE (units)", "R²", "Elasticity MAE", "Elasticity correlation"],
+                    [[n, f"{v['wape']:.1%}", f"{v['rmse']:.1f}", f"{v['r2']:.3f}", opt(v, "eta_mae", ".3f"),
+                      opt(v, "eta_corr", ".3f")] for n, v in demand.items()]),
+             "", "- **Historical mean** ignores price. It shows how much of the variation price and season explain.",
+             "- **Per-pair regression** fits each SKU-account alone. It forecasts well, but each elasticity rests on "
+             "one pair's data, so it is noisier.",
+             "- **XGBoost** is flexible, and monotone in price. Trees give step-shaped price response, so the implied "
+             f"elasticity is poor (MAE {demand['XGBoost']['eta_mae']:.2f}) although the forecast is reasonable.",
+             "- **ElasticityNet** pools across the hierarchy and estimates elasticity directly, so thin pairs borrow "
+             "strength from related ones.",
+             f"- Lowest holdout WAPE: **{best_demand}**.",
+             "", "### Stage 3: pass-through models", "",
+             *table(["Model", "RMSE ($)", "R²", "τ+ error", "τ- error"],
+                    [[n, f"{v['rmse']:.3f}", f"{max(v['r2'], 0):.3f}", opt(v, "tau_up_mae", ".3f"),
+                      opt(v, "tau_down_mae", ".3f")] for n, v in ecm.items()]),
+             "", "- **Symmetric** pooling forces one pass-through rate for increases and cuts, so its τ errors are "
+             "largest.",
+             "- **Pooled asymmetric** captures the average gap but not the difference between channels.",
+             f"- **Best τ recovery: {best_ecm}.** The planted differences are mainly by channel. The hierarchical model "
+             "estimates at account-category level and adds noise the simpler model avoids.",
+             "- The pipeline still uses the hierarchical model for diagnostics. Stronger pooling toward channel is the "
+             "obvious improvement.",
+             "", "### Stage 4: predicting the shelf price", "",
+             "Each method predicts the shelf price at the terms the Stackelberg solver chose.", "",
+             *table(["Method", "Exact price", "Mean error ($)", "Trigger correct"],
+                    [[n, f"{v['exact_match']:.1%}", f"{v['mae']:.2f}", f"{v['trigger_accuracy']:.1%}"]
+                     for n, v in shelf.items()]),
+             "", "- **Naive markup** ignores the retailer's optimisation and the promo cliff.",
+             "- **ECM forecast** is a one-week dynamic model, not built to predict a static optimum.",
+             "- **Best response** matches most often. The truth here is itself a best response, so this method has a "
+             "home advantage; real retailers may not optimise this way.",
+             "", "### Stages 5-6: which demand model gives the best decisions", "",
+             "The same solver and constraints run with each demand model inside, and the chosen terms are scored on "
+             "true demand.", "",
+             *table(["Demand inside the solver", "Planned profit", "True profit", "Share of oracle", "Trade spend"],
+                    [[n, money_(v["planned_profit"]), money_(v["true_profit"]), f"{v['share_of_oracle']:.1%}",
+                      money_(v["trade_spend"])] for n, v in decision.items()]),
+             "", "- **Planned minus true profit** is the optimism a model brings: the solver picks the terms its errors "
+             "flatter most.",
+             f"- **Naive pricing earns \\{money_(naive_profit)}** for reference. A demand model that lands below it is "
+             "worse than not modelling the retailer at all.",
+             "- **Forecast accuracy is not decision quality.** What matters is the slope of demand with price, not "
+             "only the level.",
+             "", "### Scorecard", "",
+             *table(["Stage", "Best on this data", "Used by the pipeline"],
+                    [["2 Demand", best_demand, "ElasticityNet"], ["3 Pass-through", best_ecm,
+                     "Hierarchical asymmetric ECM"], ["4 Shelf price", max(shelf, key=lambda k: shelf[k]["exact_match"]),
+                     "Best response"], ["5-6 Decision", max((k for k in decision if not k.startswith("Oracle")),
+                     key=lambda k: decision[k]["true_profit"]) + " demand", "ElasticityNet demand"]])]
     return "\n".join(lines)
 
 
@@ -94,11 +189,12 @@ def build() -> str:
 def main() -> None:
     path = ROOT / "README.md"
     text = path.read_text(encoding="utf-8")
-    for start, end, section in ((START, END, build()), (FLOW_START, FLOW_END, build_flow_section())):
+    for start, end, section in ((START, END, build()), (CMP_START, CMP_END, build_comparison_section()),
+                                (FLOW_START, FLOW_END, build_flow_section())):
         head, rest = text.split(start, 1)
         text = f"{head}{start}\n{section}\n{end}{rest.split(end, 1)[1]}"
     path.write_text(text, encoding="utf-8", newline="\n")
-    print("README results and flows updated")
+    print("README results, comparison and flows updated")
 
 
 if __name__ == "__main__":
