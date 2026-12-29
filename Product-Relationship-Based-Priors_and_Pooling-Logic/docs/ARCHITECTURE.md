@@ -56,6 +56,7 @@ The requested layout, plus four small modules:
 | `src/models/inference.py` | SVI/NUTS runners, telemetry, diagnostics |
 | `src/utils/config.py` | configuration and scenario overrides |
 | `src/flow.py` | per-SKU and overall stage metrics for the workbench and README |
+| `src/evaluation/model_comparison.py` | scores every estimator, including simple references, against the truth |
 
 ## outputs/ artifact schema
 
@@ -72,6 +73,7 @@ The requested layout, plus four small modules:
 | `metrics/benchmark_summary.json` | headline metrics |
 | `metrics/sku_elasticities.csv` | mean, SD, P05/P50/P95, HDI per SKU and model |
 | `metrics/cold_start_eval.csv`, `optimization_results.json`, `convergence_*.json` | details |
+| `metrics/model_comparison.json` | elasticity error of every estimator |
 | `metrics/flow_examples.json` | stage-by-stage metrics of four example SKUs and the overall table |
 | `screenshots/` | Swagger, six workbench tabs and four example flows |
 | `logs/pipeline_run.log`, `training_telemetry.jsonl`, `api_requests.jsonl`, `gpu_memory_audit.json` | logs |
