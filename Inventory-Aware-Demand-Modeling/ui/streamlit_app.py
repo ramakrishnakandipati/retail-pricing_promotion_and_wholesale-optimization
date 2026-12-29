@@ -1,4 +1,4 @@
-r"""Five-tab workbench over the API (with in-process fallback) and outputs/.
+r"""Six-tab workbench over the API (with in-process fallback) and outputs/.
 
     streamlit run ui/streamlit_app.py
 """
@@ -87,7 +87,7 @@ badge = f"GPU: {gpu_name()}" if health.get("device") == "cuda" else "Compute: CP
 st.caption(f"**{badge}**  ·  served via {source}  ·  synthetic retail benchmark")
 
 tabs = st.tabs(["1 · Overview", "2 · Demand Recovery", "3 · Shadow Price Simulator",
-                "4 · Benchmarks", "5 · API Playground"])
+                "4 · Benchmarks", "5 · API Playground", "6 · End-to-End Flow"])
 
 with tabs[0]:
     head = summary["headline"]
@@ -223,3 +223,102 @@ with tabs[4]:
         st.latex(equation)
     st.subheader("Parameter reference")
     st.markdown(formulas.glossary_markdown())
+
+
+def esc(text: str) -> str:
+    """Stop Markdown from reading dollar amounts as LaTeX."""
+    return text.replace("$", "\\$")
+
+
+def metric_table(rows) -> None:
+    st.table(pd.DataFrame([(name, esc(value)) for name, value in rows], columns=["Metric", "Value"]).set_index("Metric"))
+
+
+def stage_diagram(stages) -> None:
+    nodes = [f'n{i} [label="{i + 1}. {s["name"]}\\n{s["headline"]}"];' for i, s in enumerate(stages)]
+    # Two rows of three keep the labels readable.
+    st.graphviz_chart(
+        "digraph { rankdir=LR; newrank=true; node [shape=box, style=rounded, fontsize=11, width=3.2]; "
+        + " ".join(nodes)
+        + " {rank=same; n0; n3;} {rank=same; n1; n4;} {rank=same; n2; n5;}"
+        + " n0 -> n1 -> n2; n2 -> n3 [constraint=false]; n3 -> n4 -> n5; }",
+        use_container_width=True)
+
+
+SHORT_POLICY = {"censored": "Scarcity-aware", "blind": "Ignores stock", "naive": "Naive", "oracle": "Oracle"}
+
+
+def flow_charts(flow, names) -> None:
+    series, history = flow["series"], flow["series"]["history"]
+    colors = {"censored": MODEL_COLORS["censored_negbin"], "naive": MODEL_COLORS["naive_xgb"],
+              "blind": "#6a4ce2", "oracle": MODEL_COLORS["oracle"], "true": "#191919"}
+    line_chart(history["day"], [
+        ("Sales", history["sales"], dict(line=dict(color="#999999", dash="dot"))),
+        ("True demand (random draw)", history["demand_true"], dict(line=dict(color=colors["true"], width=1))),
+        ("Censored NegBin", history["pred_censored_negbin"], dict(line=dict(color=colors["censored"]))),
+        ("Naive XGBoost", history["pred_naive_xgb"], dict(line=dict(color=colors["naive"]))),
+        ("True expected demand", history["mu_true"], dict(line=dict(color=colors["true"], width=1.5, dash="dash"))),
+    ], "Stages 1-2: sales and recovered demand, last 60 test days", "Units", "Day")
+    left, right = st.columns(2)
+    with left:
+        line_chart(series["price_grid"], [
+            ("True", series["curve"]["true"], dict(line=dict(color=colors["true"], width=1))),
+            ("Censored NegBin", series["curve"]["censored"], dict(line=dict(color=colors["censored"]))),
+            ("Naive XGBoost", series["curve"]["naive"], dict(line=dict(color=colors["naive"]))),
+            (f"Stock ({flow['inventory']:,.0f})", [flow["inventory"]] * len(series["price_grid"]),
+             dict(line=dict(color="#999999", dash="dash"))),
+        ], "Stages 3-4: horizon demand against price", "Units over horizon", "Price (USD)")
+    with right:
+        line_chart(list(range(1, len(series["depletion"]["censored"]) + 1)), [
+            (SHORT_POLICY[key], values, dict(line=dict(color=colors[key], dash="dash" if key == "blind" else "solid")))
+            for key, values in series["depletion"].items()
+        ], "Stage 5: expected stock remaining", "Units", "Horizon day")
+    outcomes = series["outcomes"]
+    figure = go.Figure(go.Bar(
+        x=[names[k] for k in outcomes], y=[o["gross_margin"] for o in outcomes.values()],
+        marker_color=[colors[k] for k in outcomes], text=[f"{o['gross_margin']:,.0f}" for o in outcomes.values()],
+        textposition="outside", cliponaxis=False))
+    figure.update_layout(title="Stage 6: realized margin against true demand (USD)", height=340,
+                         margin=dict(l=10, r=10, t=60, b=10))
+    st.plotly_chart(figure, use_container_width=True)
+
+
+with tabs[5]:
+    flow_path = output_dir(CFG, "metrics") / "flow_examples.json"
+    if not flow_path.exists():
+        st.warning("No flows yet. Run `python -m src.pipeline.flow`.")
+    else:
+        data = json.loads(flow_path.read_text(encoding="utf-8"))
+        flows = {flow["key"]: flow for flow in data["flows"]}
+        options = ["overall", *flows]
+        wanted = st.query_params.get("flow", "overall")
+        choice = st.selectbox(
+            "View", options, index=options.index(wanted) if wanted in options else 0,
+            format_func=lambda k: "Overall metrics by stage" if k == "overall" else
+            f"{flows[k]['title']}, example {flows[k]['number']} ({flows[k]['sku_id']})")
+        if choice == "overall":
+            st.subheader("Overall metrics by stage")
+            st.caption(f"All SKUs, {data['regime']}% censored regime, {data['horizon_days']}-day horizon.")
+            for number, stage in enumerate(data["overall"], start=1):
+                st.markdown(f"**Stage {number}: {stage['name']}**")
+                metric_table(stage["metrics"])
+            st.subheader("Example decisions")
+            st.dataframe(pd.DataFrame([{
+                "scenario": f["scenario"], "example": f["number"], "SKU": f["sku_id"], "stock": f["inventory"],
+                "shadow price": round(f["shadow_price"], 2), "status": f["status"],
+                "margin (scarcity-aware)": round(f["series"]["outcomes"]["censored"]["gross_margin"], 1),
+                "margin (ignores stock)": round(f["series"]["outcomes"]["blind"]["gross_margin"], 1),
+                "margin (naive)": round(f["series"]["outcomes"]["naive"]["gross_margin"], 1),
+                "margin (oracle)": round(f["series"]["outcomes"]["oracle"]["gross_margin"], 1),
+            } for f in data["flows"]]), hide_index=True)
+        else:
+            flow = flows[choice]
+            st.subheader(f"{flow['title']}: {flow['sku_id']} (example {flow['number']})")
+            stage_diagram(flow["stages"])
+            flow_charts(flow, data["policies"])
+            for start in (0, 3):
+                for offset, column in enumerate(st.columns(3)):
+                    stage = flow["stages"][start + offset]
+                    with column:
+                        st.markdown(f"**Stage {start + offset + 1}: {stage['name']}**")
+                        metric_table(stage["metrics"])

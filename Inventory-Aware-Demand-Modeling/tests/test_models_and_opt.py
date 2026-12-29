@@ -173,7 +173,7 @@ def test_unreachable_inventory_is_flagged_rationed():
     np.testing.assert_allclose(solution.shadow_price.cpu().numpy(), high - cost)
 
 
-# ------------------------------------------------------------------ simulator and API
+# ------------------------------------------------------------------ simulator, flows and API
 @pytest.fixture(scope="module")
 def small_run(tmp_path_factory):
     """Train a miniature pipeline into a temporary outputs/ directory."""
@@ -219,6 +219,20 @@ def test_pipeline_writes_every_artifact(small_run):
         "feature_visualizations/feature_importance_and_drivers.png",
     ):
         assert (outputs / relative).stat().st_size > 0, relative
+
+
+def test_flows_cover_each_outcome_with_two_examples(small_run):
+    from src.pipeline import flow
+
+    result = flow.main(small_run[0])
+    assert [(f["scenario"], f["number"]) for f in result["flows"]] == [
+        (s, n) for s in ("ample", "scarce", "rationed") for n in (1, 2)]
+    expected = {"ample": "unconstrained", "scarce": "scarce", "rationed": "rationed"}
+    for item in result["flows"]:
+        assert item["status"] == expected[item["scenario"]]
+        assert [s["name"] for s in item["stages"]] == flow.STAGES and all(s["metrics"] for s in item["stages"])
+        assert (item["shadow_price"] == 0) == (item["scenario"] == "ample")
+    assert [s["name"] for s in result["overall"]] == flow.STAGES
 
 
 @pytest.fixture(scope="module")

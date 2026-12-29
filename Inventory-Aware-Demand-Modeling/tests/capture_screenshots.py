@@ -1,9 +1,10 @@
-"""Headless Chromium captures of Swagger UI and the five Streamlit tabs.
+"""Headless Chromium captures of Swagger UI, the six Streamlit tabs and every end-to-end flow.
 
 The API and UI must already be running (run_e2e.sh starts them).
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -21,7 +22,9 @@ TABS = [
     ("3 · Shadow Price Simulator", "tab3_shadow_price.png", "Expected margin"),
     ("4 · Benchmarks", "tab4_benchmarks.png", "Stockout regimes"),
     ("5 · API Playground", "tab5_api_playground.png", "Parameter reference"),
+    ("6 · End-to-End Flow", "tab6_end_to_end_flow.png", "Example decisions"),
 ]
+FLOW_TAB = TABS[-1][0]
 
 
 def settle(page: Page) -> None:
@@ -36,6 +39,23 @@ def fit_to_content(page: Page) -> None:
         '[data-testid="stMain"], [data-testid="stAppViewContainer"], body')].map(e => e.scrollHeight))""")
     page.set_viewport_size({"width": WIDTH, "height": min(max(int(height) + 40, 900), 16000)})
     page.wait_for_timeout(1500)
+
+
+def capture_tab(page: Page, url: str, label: str, marker: str, path: Path, logger) -> None:
+    page.set_viewport_size({"width": WIDTH, "height": 900})
+    page.goto(url, wait_until="networkidle")
+    tab = page.get_by_role("tab", name=label)
+    tab.wait_for(timeout=60_000)
+    settle(page)
+    tab.click()
+    panel = page.get_by_role("tabpanel")
+    expect(panel.get_by_text(marker).first).to_be_visible(timeout=60_000)
+    fit_to_content(page)
+    settle(page)
+    if page.locator('[data-testid="stException"]').count():
+        raise RuntimeError(f"{path.name}: the app raised an exception")
+    page.screenshot(path=str(path))
+    logger.info("captured %s", path.name)
 
 
 def main() -> None:
@@ -55,21 +75,11 @@ def main() -> None:
         logger.info("captured swagger_apidocs.png")
 
         for label, filename, marker in TABS:
-            page.set_viewport_size({"width": WIDTH, "height": 900})
-            page.goto(ui, wait_until="networkidle")
-            tab = page.get_by_role("tab", name=label)
-            tab.wait_for(timeout=60_000)
-            settle(page)
-            tab.click()
-            panel = page.get_by_role("tabpanel")
-            expect(panel.get_by_text(marker).first).to_be_visible(timeout=60_000)
-            fit_to_content(page)
-            settle(page)
-            errors = page.locator('[data-testid="stException"]').count()
-            if errors:
-                raise RuntimeError(f"{label}: the app raised {errors} exception(s)")
-            page.screenshot(path=str(shots / filename))
-            logger.info("captured %s", filename)
+            capture_tab(page, ui, label, marker, shots / filename, logger)
+        flows = json.loads((output_dir(cfg, "metrics") / "flow_examples.json").read_text(encoding="utf-8"))["flows"]
+        for flow in flows:
+            capture_tab(page, f"{ui}/?flow={flow['key']}", FLOW_TAB, "Stage 6: Ground-truth check",
+                        shots / f"flow_{flow['key']}.png", logger)
         browser.close()
 
 

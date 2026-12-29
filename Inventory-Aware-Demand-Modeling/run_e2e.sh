@@ -42,6 +42,7 @@ done
 
 step 2 "train and evaluate"
 "$PY" -m src.pipeline.train_and_evaluate
+"$PY" -m src.pipeline.flow
 
 step 3 "start API (:$API_PORT) and UI (:$UI_PORT)"
 "$PY" -m api.app > outputs/logs/api_console.log 2>&1 &
