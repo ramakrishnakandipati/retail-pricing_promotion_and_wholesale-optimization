@@ -1,0 +1,324 @@
+{
+  "accuracy": {
+    "bayesian": {
+      "all": {
+        "n": 1920,
+        "rmse": 29.797714860987288,
+        "mae": 20.53704191783933,
+        "wape": 0.18806366454865295
+      },
+      "no_promo": {
+        "n": 757,
+        "rmse": 23.5332849700725,
+        "mae": 17.187480321474702,
+        "wape": 0.1833092310766202
+      },
+      "solo_promo": {
+        "n": 477,
+        "rmse": 27.992184893134606,
+        "mae": 19.905194140669067,
+        "wape": 0.1783626247834829
+      },
+      "co_promo": {
+        "n": 686,
+        "rmse": 36.45712587121143,
+        "mae": 24.672624305825106,
+        "wape": 0.1980554222401182
+      }
+    },
+    "ridge": {
+      "all": {
+        "n": 1920,
+        "rmse": 31.845720679082966,
+        "mae": 21.65129440380697,
+        "wape": 0.19826719856206393
+      },
+      "no_promo": {
+        "n": 757,
+        "rmse": 24.419803719283294,
+        "mae": 17.730038758685716,
+        "wape": 0.1890957668619162
+      },
+      "solo_promo": {
+        "n": 477,
+        "rmse": 31.05132399366575,
+        "mae": 21.830994088273098,
+        "wape": 0.19561896154840547
+      },
+      "co_promo": {
+        "n": 686,
+        "rmse": 38.85819976903953,
+        "mae": 25.85344276221286,
+        "wape": 0.20753424764068926
+      }
+    },
+    "poisson": {
+      "all": {
+        "n": 1920,
+        "rmse": 39.775630375874634,
+        "mae": 25.95666010869369,
+        "wape": 0.23769268422462014
+      },
+      "no_promo": {
+        "n": 757,
+        "rmse": 25.01036695464468,
+        "mae": 18.09963415755133,
+        "wape": 0.19303760400781025
+      },
+      "solo_promo": {
+        "n": 477,
+        "rmse": 35.57075312814928,
+        "mae": 24.72263474782878,
+        "wape": 0.22152981749505624
+      },
+      "co_promo": {
+        "n": 686,
+        "rmse": 53.460131696980525,
+        "mae": 35.48493815847113,
+        "wape": 0.2848494883651758
+      }
+    }
+  },
+  "recovery": {
+    "bayesian": {
+      "sub": {
+        "r2_matched": 0.3830549082290595,
+        "correlation_matched": 0.7008112511378145,
+        "edges_union": 208,
+        "r2": 0.005977989247968107,
+        "rmse": 0.05934598055230546,
+        "sign_accuracy": 0.9230769230769231,
+        "sign_accuracy_learned_true": 1.0,
+        "wrong_sign_count": 0,
+        "learned_edges": 192
+      },
+      "comp": {
+        "r2_matched": -0.40029762227957666,
+        "correlation_matched": 0.6422788080366879,
+        "edges_union": 164,
+        "r2": 0.5712636414462924,
+        "rmse": 0.049363683472323845,
+        "sign_accuracy": 1.0,
+        "sign_accuracy_learned_true": 1.0,
+        "wrong_sign_count": 0,
+        "learned_edges": 164
+      }
+    },
+    "ridge": {
+      "sub": {
+        "r2_matched": -1.7259513668187285,
+        "correlation_matched": 0.5884074788070996,
+        "edges_union": 208,
+        "r2": -1.9872234725031084,
+        "rmse": 0.10287910227395092,
+        "sign_accuracy": 0.7692307692307693,
+        "sign_accuracy_learned_true": 0.8333333333333334,
+        "wrong_sign_count": 32,
+        "learned_edges": 192
+      },
+      "comp": {
+        "r2_matched": -1.6833778176020289,
+        "correlation_matched": 0.6042759518876342,
+        "edges_union": 164,
+        "r2": 0.18300296907908387,
+        "rmse": 0.06814321825950824,
+        "sign_accuracy": 0.97,
+        "sign_accuracy_learned_true": 0.97,
+        "wrong_sign_count": 26,
+        "learned_edges": 164
+      }
+    }
+  },
+  "beta_recovery": {
+    "r2": 0.7912947700321774,
+    "rmse": 0.20597589153514106
+  },
+  "decision_audit": {
+    "discount_depth": 0.25,
+    "approved": 7,
+    "truly_profitable": 13,
+    "approved_and_profitable": 6,
+    "approved_but_loses": 1,
+    "rejected_but_profitable": 7,
+    "net_profit_mae": 25.40606358763848,
+    "net_profit_correlation": 0.9656384871962552
+  },
+  "roi": {
+    "top": [
+      {
+        "sku_id": "SKU012",
+        "name": "Green Valley Pretzels",
+        "subcategory": "Pretzels",
+        "discount_depth": 0.4,
+        "expected_net_profit": 163.73229112187494,
+        "p05": 85.35326765194762,
+        "p95": 245.26264413925696,
+        "prob_positive": 1.0,
+        "promoted_lift_pct": 2.1278339816187897,
+        "cannibalization": -21.665138312223604,
+        "halo": 216.36116479098854,
+        "score": 139.17103683020724,
+        "verdict": "APPROVE",
+        "false_winner": false,
+        "rank": 1
+      },
+      {
+        "sku_id": "SKU011",
+        "name": "Harbor Lane Pretzels",
+        "subcategory": "Pretzels",
+        "discount_depth": 0.4,
+        "expected_net_profit": 93.31568595134418,
+        "p05": 30.234267268192855,
+        "p95": 156.83656186042498,
+        "prob_positive": 0.99,
+        "promoted_lift_pct": 1.437655726281058,
+        "cannibalization": -33.17452211267653,
+        "halo": 180.10512858890755,
+        "score": 73.94090548821836,
+        "verdict": "APPROVE",
+        "false_winner": false,
+        "rank": 2
+      },
+      {
+        "sku_id": "SKU020",
+        "name": "Northpeak Guacamole",
+        "subcategory": "Guacamole",
+        "discount_depth": 0.4,
+        "expected_net_profit": 55.759979986814955,
+        "p05": -0.9355490559400635,
+        "p95": 117.87133604679272,
+        "prob_positive": 0.948,
+        "promoted_lift_pct": 1.3973866070583758,
+        "cannibalization": -38.478775599333844,
+        "halo": 135.92531568905676,
+        "score": 37.79256503712028,
+        "verdict": "APPROVE",
+        "false_winner": false,
+        "rank": 3
+      },
+      {
+        "sku_id": "SKU049",
+        "name": "Harbor Lane Avocados",
+        "subcategory": "Avocados",
+        "discount_depth": 0.4,
+        "expected_net_profit": 57.2884240351951,
+        "p05": -25.61725617009407,
+        "p95": 136.94364549001048,
+        "prob_positive": 0.88,
+        "promoted_lift_pct": 0.6321759255554514,
+        "cannibalization": -35.442322409318464,
+        "halo": 194.1633472692062,
+        "score": 32.45467793711704,
+        "verdict": "APPROVE",
+        "false_winner": false,
+        "rank": 4
+      },
+      {
+        "sku_id": "SKU025",
+        "name": "Harbor Lane Queso",
+        "subcategory": "Queso",
+        "discount_depth": 0.2,
+        "expected_net_profit": 27.648278606287178,
+        "p05": 4.1370287032186255,
+        "p95": 52.672185314555946,
+        "prob_positive": 0.971,
+        "promoted_lift_pct": 0.5227229468656385,
+        "cannibalization": -13.799496384256603,
+        "halo": 59.93174590182802,
+        "score": 20.161243454040974,
+        "verdict": "APPROVE",
+        "false_winner": false,
+        "rank": 5
+      }
+    ],
+    "bottom": [
+      {
+        "sku_id": "SKU043",
+        "name": "Red Fox Domestic Lager",
+        "subcategory": "Domestic Lager",
+        "discount_depth": 0.1,
+        "expected_net_profit": -112.63227519355914,
+        "p05": -143.92450576281774,
+        "p95": -81.02765343529335,
+        "prob_positive": 0.0,
+        "promoted_lift_pct": 0.09849726971403305,
+        "cannibalization": -47.025387238688545,
+        "halo": 7.440667219413396,
+        "score": -122.11136035476052,
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "false_winner": false,
+        "rank": 56
+      },
+      {
+        "sku_id": "SKU029",
+        "name": "Blue Mesa Soda",
+        "subcategory": "Soda",
+        "discount_depth": 0.1,
+        "expected_net_profit": -120.97775093226394,
+        "p05": -158.41517055804582,
+        "p95": -84.79511096321446,
+        "prob_positive": 0.0,
+        "promoted_lift_pct": 0.21007075028336636,
+        "cannibalization": -86.42192099720684,
+        "halo": 5.545605632796598,
+        "score": -132.40101069487798,
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "false_winner": true,
+        "rank": 57
+      },
+      {
+        "sku_id": "SKU028",
+        "name": "Green Valley Soda",
+        "subcategory": "Soda",
+        "discount_depth": 0.1,
+        "expected_net_profit": -122.83330322995495,
+        "p05": -163.99495857518636,
+        "p95": -81.37481440054395,
+        "prob_positive": 0.0,
+        "promoted_lift_pct": 0.21619518129908197,
+        "cannibalization": -111.8235275845055,
+        "halo": 8.956568883318017,
+        "score": -135.20546491308235,
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "false_winner": true,
+        "rank": 58
+      },
+      {
+        "sku_id": "SKU042",
+        "name": "Blue Mesa Domestic Lager",
+        "subcategory": "Domestic Lager",
+        "discount_depth": 0.1,
+        "expected_net_profit": -130.7825697684522,
+        "p05": -163.8266313653572,
+        "p95": -98.72994549641042,
+        "prob_positive": 0.0,
+        "promoted_lift_pct": 0.15905944549930323,
+        "cannibalization": -69.81906793779471,
+        "halo": 4.240973112199813,
+        "score": -140.40185387207563,
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "false_winner": true,
+        "rank": 59
+      },
+      {
+        "sku_id": "SKU030",
+        "name": "Harbor Lane Soda",
+        "subcategory": "Soda",
+        "discount_depth": 0.1,
+        "expected_net_profit": -168.6216760449418,
+        "p05": -207.1036463595685,
+        "p95": -130.9213104289246,
+        "prob_positive": 0.0,
+        "promoted_lift_pct": 0.215532745669816,
+        "cannibalization": -132.1956711459427,
+        "halo": 12.708692321664039,
+        "score": -180.52253925673597,
+        "verdict": "REJECT (CANNIBALIZATION TRAP)",
+        "false_winner": true,
+        "rank": 60
+      }
+    ],
+    "approved": 10,
+    "false_winners": 34
+  }
+}

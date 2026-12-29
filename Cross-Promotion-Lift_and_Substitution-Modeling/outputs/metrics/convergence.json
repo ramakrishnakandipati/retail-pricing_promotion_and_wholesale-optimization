@@ -1,0 +1,15 @@
+{
+  "method": "nuts",
+  "draws_total": 3200,
+  "draws_saved": 1000,
+  "max_rhat": 1.01,
+  "min_ess_bulk": 643.0,
+  "share_rhat_below_1_01": 1.0,
+  "divergences": 0,
+  "svi_seconds": 7.1,
+  "nuts_seconds": 119.9,
+  "svi_vs_final_beta_mae": 0.02302996627986431,
+  "jax_backend": "gpu",
+  "jax_peak_mb": 1012.3,
+  "device": "NVIDIA GeForce RTX 3090"
+}

@@ -1,0 +1,44 @@
+seed: 42
+paths:
+  outputs: outputs
+
+gpu:
+  use_gpu: auto          # auto | false. auto falls back to CPU when CUDA is unavailable
+
+data:
+  n_weeks: 156
+  train_weeks: 124       # weeks 125-156 are the co-promotion holdout
+  n_baskets: 60000
+  ref_depth: 0.25        # Promo_jt = discount depth / ref_depth
+
+graph:
+  k_sub: 5
+  k_comp: 5
+  tau_sub: 0.45          # minimum embedding cosine for a substitute
+  tau_co: 0.20           # substitutes must co-occur less than this (PMI)
+  tau_comp: 0.35         # minimum PMI for a complement
+  s_min: 0.002           # minimum joint basket support for a complement
+
+model:
+  rank: 3
+  sigma_r: 0.05          # prior sd of low-rank factors U, V
+  svi_steps: 6000
+  svi_lr: 0.02
+  svi_samples: 1000
+  num_warmup: 800
+  num_samples: 800
+  num_chains: 4
+  target_accept: 0.85
+  max_tree_depth: 10
+  ridge_grid: [0.01, 0.1, 1.0, 3.0, 10.0]
+
+business:
+  tau_prob: 0.80
+  draws: 1000            # posterior draws used by the simulator
+  risk_aversion: 0.5     # calendar score = E[dPi] - risk_aversion * sd[dPi]
+  candidate_depths: [0.10, 0.20, 0.30, 0.40]
+  false_winner_lift: 0.15  # own unit lift above this with negative net margin = "False Winner"
+
+serving:
+  api_port: 5065
+  ui_port: 8609
