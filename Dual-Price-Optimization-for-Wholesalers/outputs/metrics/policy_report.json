@@ -1,0 +1,96 @@
+{
+  "scored_on": "ground-truth simulator",
+  "planning_week": 105,
+  "trade_budget": 40097.25128650665,
+  "policies": {
+    "historical": {
+      "wholesaler_profit": 420054.0787963867,
+      "retailer_profit": 594484.6162872314,
+      "volume": 176029.86296081543,
+      "trade_spend": 40097.25128650665,
+      "incremental_profit": -5953.184001125395,
+      "shelf_savings": 51892.316940546036,
+      "leakage": 12221.04623195529,
+      "forward_bought_units": 11971.42293280363,
+      "trade_spend_roi": -0.1484686308941265,
+      "passthrough_efficiency": 1.294161451860133,
+      "max_dma_spread": 0.0,
+      "margin_floor_violation_rate": 0.016025641861443337
+    },
+    "naive": {
+      "wholesaler_profit": 461898.2696685791,
+      "retailer_profit": 685419.0923156738,
+      "volume": 206803.24898529053,
+      "trade_spend": 38695.319037914276,
+      "incremental_profit": -2173.421546936035,
+      "shelf_savings": 38373.89344024658,
+      "leakage": 492.3244917988777,
+      "forward_bought_units": 1873.4656796455383,
+      "trade_spend_roi": -0.05616755723880924,
+      "passthrough_efficiency": 0.9916934242781987,
+      "max_dma_spread": 0.2457599639892578,
+      "margin_floor_violation_rate": 0.0
+    },
+    "stackelberg": {
+      "wholesaler_profit": 511490.0938568115,
+      "retailer_profit": 557907.1992797852,
+      "volume": 184721.53158187866,
+      "trade_spend": 24509.65651369095,
+      "incremental_profit": 60044.67043304443,
+      "shelf_savings": 83914.53047561646,
+      "leakage": 36.5332949757576,
+      "forward_bought_units": 288.6240611076355,
+      "trade_spend_roi": 2.449837287581074,
+      "passthrough_efficiency": 3.423733434564548,
+      "max_dma_spread": 0.24737977981567383,
+      "margin_floor_violation_rate": 0.0
+    },
+    "oracle": {
+      "wholesaler_profit": 559314.0486373901,
+      "retailer_profit": 583288.3010864258,
+      "volume": 205171.8982849121,
+      "trade_spend": 40000.16114425659,
+      "incremental_profit": 80142.26530456543,
+      "shelf_savings": 128671.12942123413,
+      "leakage": 29.696855261921883,
+      "forward_bought_units": 250.07823491096497,
+      "trade_spend_roi": 2.00354856110555,
+      "passthrough_efficiency": 3.2167652764496255,
+      "max_dma_spread": 0.24738025665283203,
+      "margin_floor_violation_rate": 0.0
+    }
+  },
+  "model_predicted": {
+    "naive": {
+      "wholesaler_profit": 462959.1875,
+      "planned_spend": 40038.22265625,
+      "budget_multiplier": 0.03987352829426527,
+      "infeasible_pairs": 0
+    },
+    "stackelberg": {
+      "wholesaler_profit": 562562.75,
+      "planned_spend": 39885.67578125,
+      "budget_multiplier": 0.3956795781850815,
+      "infeasible_pairs": 0
+    }
+  },
+  "lift": {
+    "stackelberg_vs_historical_pct": 21.767676991120634,
+    "stackelberg_vs_naive_pct": 10.736525214484027,
+    "naive_vs_historical_pct": 9.961619940006717,
+    "stackelberg_volume_vs_historical_pct": 4.9376102866125695,
+    "stackelberg_retailer_profit_vs_historical_pct": -6.152794539223792,
+    "share_of_oracle_pct": 91.449534497285,
+    "leakage_saved_vs_historical": 12184.512936979532
+  },
+  "gpu": {
+    "cuda_available": true,
+    "torch": "2.14.1+cu130",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 3090",
+    "cuda": "13.0",
+    "memory_total_gb": 25.77,
+    "memory_used_gb": 2.04,
+    "process_peak_gb": 0.557
+  }
+}

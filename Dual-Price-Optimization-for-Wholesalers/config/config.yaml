@@ -1,0 +1,49 @@
+seed: 42
+device: auto            # auto | cuda:0 | cpu
+
+data:
+  n_skus: 40
+  n_accounts: 12
+  n_weeks: 104
+  train_weeks: 88       # weeks 89-104 are the holdout
+
+demand_model:
+  epochs: 400
+  batch_size: 4096
+  lr: 0.03
+  weight_decay: 0.0001
+  shrinkage: 0.00002
+
+xgboost:
+  n_estimators: 500
+  max_depth: 6
+  learning_rate: 0.05
+
+ecm:
+  epochs: 3000
+  lr: 0.02
+  shrinkage: 0.002
+
+solver:
+  pw_grid_points: 46
+  pw_grid_range: [0.88, 1.15]      # multiples of list price
+  allowance_grid_points: 17
+  allowance_max_frac: 0.20         # max a_off and a_scan as a share of list price
+  chunk_pairs: 32
+  budget_bisection_iters: 30
+
+constraints:
+  m_w_min: 0.12                    # wholesaler margin floor
+  delta_max: 0.25                  # max p_w spread in a DMA, $/unit
+  phi_div: 0.5                     # diverting penalty coefficient
+  a_off_bar_frac: 0.08             # off-invoice threshold as a share of list price
+  budget_multiplier: 1.0           # B_trade = multiplier x status-quo weekly trade spend
+
+evaluation:
+  status_quo_weeks: 13
+  planning_week: 105
+
+serving:
+  api_host: 127.0.0.1
+  api_port: 5000
+  ui_port: 8501
