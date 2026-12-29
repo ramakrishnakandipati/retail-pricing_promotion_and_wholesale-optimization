@@ -81,3 +81,12 @@ def test_optimizer_respects_the_guardrails(service, cfg):
     assert result["best"]["osr"] <= 0.4 + 1e-6
     assert result["best"]["redemption"] >= cfg["guardrails"]["min_redemption"]
     assert not service.optimize({"tau_osr": 0.0, "segment": "Organic Heavy Buyers"})["feasible"]
+
+
+def test_flows_cover_each_offer_type_twice(service, cfg):
+    data = read_json(out_dir(cfg, "metrics") / "flow_examples.json")
+    assert sorted(f["kind"] for f in data["flows"]) == sorted(["multi_tier", "basket", "bundle"] * 2)
+    for flow in data["flows"]:
+        assert [s["name"] for s in flow["stages"]] == data["stages"]
+        assert all(s["metrics"] for s in flow["stages"])
+        assert flow["correct"] == ((flow["result"]["expected"] > 0) == (flow["result"]["true"] > 0))

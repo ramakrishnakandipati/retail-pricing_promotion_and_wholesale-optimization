@@ -1,4 +1,4 @@
-"""Screenshot the five Streamlit tabs and Swagger. Uses running servers, or starts and stops its own."""
+"""Screenshot the six Streamlit tabs, every example flow and Swagger. Uses running servers, or starts and stops its own."""
 from __future__ import annotations
 
 import os
@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-from src.utils import load_config, out_dir  # noqa: E402
+from src.utils import load_config, out_dir, read_json  # noqa: E402
 
 CFG = load_config()
 API = f"http://127.0.0.1:{CFG['serving']['api_port']}"
@@ -25,7 +25,8 @@ TABS = [("Executive Overview", "Holdout KPIs", "tab1_executive_overview"),
         ("Offer Decomposer", "Hurdle complexity H (top tier)", "tab2_offer_decomposer"),
         ("Bunching Simulator", "Bunching probability", "tab3_bunching_simulator"),
         ("Bundle Lab", "Inclusive values A / B", "tab4_bundle_lab"),
-        ("Offer Optimizer", "Mathematical formulations and parameter glossary", "tab5_offer_optimizer")]
+        ("Offer Optimizer", "Mathematical formulations and parameter glossary", "tab5_offer_optimizer"),
+        ("End-to-End Flow", "Stage-by-stage flows", "tab6_end_to_end_flow")]
 
 
 def port_busy(port: int) -> bool:
@@ -67,6 +68,20 @@ def capture_tab(page, label: str, marker: str, stem: str) -> None:
     print(f"saved {stem}.png")
 
 
+def capture_flow(page, label: str, slug: str) -> None:
+    page.set_viewport_size({"width": 1600, "height": 1200})
+    page.goto(UI)
+    page.get_by_role("tab", name="End-to-End Flow").click(timeout=180_000)
+    page.get_by_role("tab", name=label, exact=True).click(timeout=180_000)
+    inner = page.locator('[role="tabpanel"] [role="tabpanel"]:visible').first
+    expect(inner.get_by_text("Stage 6: Decision")).to_be_visible(timeout=180_000)
+    settle(page)
+    page.set_viewport_size({"width": 1600, "height": 12000})   # shoot this flow only, at full height
+    page.wait_for_timeout(3000)
+    inner.screenshot(path=str(SHOTS / f"flow_{slug}.png"))
+    print(f"saved flow_{slug}.png")
+
+
 def main() -> None:
     logs = out_dir(CFG, "logs")
     env = {**os.environ, "PYTHONPATH": str(ROOT)}
@@ -89,6 +104,8 @@ def main() -> None:
             page = browser.new_page()
             for tab in TABS:
                 capture_tab(page, *tab)
+            for flow in read_json(out_dir(CFG, "metrics") / "flow_examples.json")["flows"]:
+                capture_flow(page, flow["label"], flow["slug"])
             page.set_viewport_size({"width": 1400, "height": 1000})
             page.goto(f"{API}/apidocs/")
             expect(page.get_by_text("/api/v1/optimize-offer").first).to_be_visible(timeout=60_000)

@@ -65,6 +65,37 @@ def make_shoppers(cfg, rng):
     return frame
 
 
+def respond(cfg, rng, seg, stretch, y0, T, R, price, is_units, multi_cat, exact, exposed):
+    """The generating behaviour: realized outcome, stretch flag and bunch flag per trip.
+
+    ``T`` and ``R`` are (n, 3) with NaN for absent tiers; ``y0`` is the outcome without the offer.
+    """
+    segs = list(cfg["segments"].values())
+    n = len(y0)
+    w1, w2, w3 = cfg["economics"]["friction_weights"]
+    target = np.full(n, -1)           # highest tier the shopper stretches to
+    alive = np.array(exposed, dtype=bool)
+    for j in range(3):
+        below = alive & ~np.isnan(T[:, j]) & (y0 < np.nan_to_num(T[:, j]))
+        gap = np.where(below, np.nan_to_num(T[:, j]) - y0, 1.0)
+        H = w1 * multi_cat + w2 * exact + w3 * np.log1p(np.where(is_units, np.nan_to_num(T[:, j]), 0))
+        z = stretch - 9 * gap / np.where(below, T[:, j], 1.0) \
+            + 3 * np.minimum(np.where(below, np.nan_to_num(R[:, j]), 0) / (gap * price), 1) - 0.5 * H
+        # no reward, no stretch: the response saturates once the reward is a few percent of the threshold
+        salience = 1 - np.exp(-50 * np.nan_to_num(R[:, j]) / (np.nan_to_num(T[:, j], nan=1.0) * price))
+        go = below & (rng.random(n) < sigmoid(z) * salience)
+        target[go] = j
+        alive &= ~(below & ~go)      # a shopper who declines a tier ignores the higher ones
+
+    stretched = target >= 0
+    goal = np.where(stretched, T[np.arange(n), np.maximum(target, 0)], 0.0)
+    bunch = stretched & (rng.random(n) < np.array([s["bunch"] for s in segs])[seg])
+    over_spend = np.where(bunch, np.abs(rng.normal(0, 1.2, n)), rng.gamma(2.0, 0.06 * np.maximum(goal, 1)))
+    over_units = np.where(bunch, 0, rng.poisson(1.2, n))
+    y = np.where(stretched, goal + np.where(is_units, over_units, over_spend), y0)
+    return np.round(y, 2), stretched, bunch
+
+
 def make_trips(cfg, rng, shoppers, skus):
     data, econ = cfg["data"], cfg["economics"]
     segs = list(cfg["segments"].values())
@@ -109,29 +140,8 @@ def make_trips(cfg, rng, shoppers, skus):
     price = np.where(is_units, cat_price[focal], 1.0)
     y0 = np.where(is_units, units0, np.round(spend0, 2)).astype(float)
     stretch = np.array([s["stretch"] for s in segs])[seg] + 0.5 * shoppers.eta_true.to_numpy()[who]
-    w1, w2, w3 = econ["friction_weights"]
-
-    target = np.full(n, -1)           # highest tier the shopper stretches to
-    alive = kind != "control"
-    for j in range(3):
-        below = alive & ~np.isnan(T[:, j]) & (y0 < np.nan_to_num(T[:, j]))
-        gap = np.where(below, np.nan_to_num(T[:, j]) - y0, 1.0)
-        H = w1 * multi_cat + w2 * exact + w3 * np.log1p(np.where(is_units, np.nan_to_num(T[:, j]), 0))
-        z = stretch - 9 * gap / np.where(below, T[:, j], 1.0) \
-            + 3 * np.minimum(np.where(below, np.nan_to_num(R[:, j]), 0) / (gap * price), 1) - 0.5 * H
-        # no reward, no stretch: the response saturates once the reward is a few percent of the threshold
-        salience = 1 - np.exp(-50 * np.nan_to_num(R[:, j]) / (np.nan_to_num(T[:, j], nan=1.0) * price))
-        go = below & (rng.random(n) < sigmoid(z) * salience)
-        target[go] = j
-        alive &= ~(below & ~go)      # a shopper who declines a tier ignores the higher ones
-
-    stretched = target >= 0
-    goal = np.where(stretched, T[np.arange(n), np.maximum(target, 0)], 0.0)
-    bunch = stretched & (rng.random(n) < np.array([s["bunch"] for s in segs])[seg])
-    over_spend = np.where(bunch, np.abs(rng.normal(0, 1.2, n)), rng.gamma(2.0, 0.06 * np.maximum(goal, 1)))
-    over_units = np.where(bunch, 0, rng.poisson(1.2, n))
-    y = np.where(stretched, goal + np.where(is_units, over_units, over_spend), y0)
-    y = np.round(y, 2)
+    y, stretched, bunch = respond(cfg, rng, seg, stretch, y0, T, R, price, is_units, multi_cat, exact,
+                                  kind != "control")
 
     trips = pd.DataFrame({
         "trip_id": np.arange(n), "shopper_id": who, "segment": seg, "day": day, "dow": dow, "weekend": weekend,

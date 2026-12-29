@@ -1,0 +1,1293 @@
+{
+  "stages": [
+    "Offer and shoppers",
+    "Baseline",
+    "Offer decomposition",
+    "Response model",
+    "Incrementality and guardrails",
+    "Decision"
+  ],
+  "overall": [
+    [
+      "1 Offer and shoppers",
+      "Trips / shoppers / bundle occasions",
+      "250,000 / 50,000 / 150,000"
+    ],
+    [
+      "2 Baseline",
+      "R\u00b2 on control trips, spend / units",
+      "0.822 / 0.660"
+    ],
+    [
+      "2 Baseline",
+      "MAE on control trips, spend / units",
+      "$10.80 / 1.32 units"
+    ],
+    [
+      "3 Offer decomposition",
+      "Exposed trips by type: multi-tier / spend / units",
+      "100,003 / 44,863 / 55,112"
+    ],
+    [
+      "4 Response model",
+      "Hurdle holdout AUC / Brier",
+      "0.941 / 0.095"
+    ],
+    [
+      "4 Response model",
+      "Bunching calibration error",
+      "0.63%"
+    ],
+    [
+      "4 Response model",
+      "Nested logit holdout NLL",
+      "1.2066"
+    ],
+    [
+      "4 Response model",
+      "Nested logit mean absolute parameter error",
+      "0.011"
+    ],
+    [
+      "5 Incrementality",
+      "Extra spend per trip, model / truth",
+      "$3.36 / $2.41"
+    ],
+    [
+      "5 Incrementality",
+      "Net margin per trip, model / truth",
+      "-$1.17 / -$1.52"
+    ],
+    [
+      "5 Incrementality",
+      "Organic subsidy rate, indicator / probabilistic / truth",
+      "51.0% / 63.0% / 69.9%"
+    ],
+    [
+      "5 Incrementality",
+      "Bundle cannibalization ratio, model / truth",
+      "0.395 / 0.396"
+    ],
+    [
+      "6 Decision",
+      "Examples whose margin sign matches truth",
+      "4 of 6"
+    ]
+  ],
+  "flows": [
+    {
+      "kind": "multi_tier",
+      "number": 1,
+      "slug": "multi_tier_1",
+      "label": "Multi-tier 1",
+      "title": "Multi-tier spend offer 1: Budget Stretchers: spend $40 get $1.5, spend $70 get $4, spend $100 get $8",
+      "verdict": "LAUNCH",
+      "correct": false,
+      "chart": {
+        "type": "margin",
+        "labels": [
+          "Margin on extra spend",
+          "Reward cost",
+          "Net margin"
+        ],
+        "model": [
+          3.0620996952056885,
+          -2.0101864337921143,
+          1.0519132614135742
+        ],
+        "truth": [
+          1.9537963625,
+          -1.9652375,
+          -0.011441137499999974
+        ]
+      },
+      "result": {
+        "expected": 1.0519132614135742,
+        "true": -0.011441137499999974,
+        "osr": 0.3044602870941162,
+        "true_osr": 0.5456827737105566
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Offer and shoppers",
+          "summary": "Budget Stretchers: spend $40 get $1.5, spend $70 get $4, spend $100 get $8",
+          "metrics": [
+            [
+              "Offer",
+              "spend $40 get $1.5, spend $70 get $4, spend $100 get $8"
+            ],
+            [
+              "Segment",
+              "Budget Stretchers"
+            ],
+            [
+              "Shoppers scored",
+              "4,000"
+            ],
+            [
+              "Gross margin share",
+              "38%"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Baseline",
+          "summary": "unpromoted baseline $44.69",
+          "metrics": [
+            [
+              "Mean predicted baseline",
+              "$44.69"
+            ],
+            [
+              "Segment MAE on control trips",
+              "$8.60"
+            ],
+            [
+              "Segment bias (predicted minus observed)",
+              "-$0.04"
+            ],
+            [
+              "Model R\u00b2 on control trips",
+              "0.822"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Offer decomposition",
+          "summary": "tier 1 needs $2.86 more on average",
+          "metrics": [
+            [
+              "Tier 1: threshold distance \u0394B",
+              "$2.86"
+            ],
+            [
+              "Tier 1: median marginal rate r_marg",
+              "150.000"
+            ],
+            [
+              "Tier 1: already qualify on baseline",
+              "59.4%"
+            ],
+            [
+              "Tier 2: threshold distance \u0394B",
+              "$25.79"
+            ],
+            [
+              "Tier 2: median marginal rate r_marg",
+              "0.145"
+            ],
+            [
+              "Tier 2: already qualify on baseline",
+              "4.1%"
+            ],
+            [
+              "Tier 3: threshold distance \u0394B",
+              "$55.37"
+            ],
+            [
+              "Tier 3: median marginal rate r_marg",
+              "0.139"
+            ],
+            [
+              "Tier 3: already qualify on baseline",
+              "0.4%"
+            ],
+            [
+              "Hurdle complexity H",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Response model",
+          "summary": "qualify 76% with offer, 54% without",
+          "metrics": [
+            [
+              "Tier 1: P(qualify), with offer / without",
+              "76.4% / 54.3%"
+            ],
+            [
+              "Tier 1: bunching probability / expected excess",
+              "27.3% / $14.92"
+            ],
+            [
+              "Tier 2: P(qualify), with offer / without",
+              "23.6% / 8.1%"
+            ],
+            [
+              "Tier 2: bunching probability / expected excess",
+              "48.4% / $10.12"
+            ],
+            [
+              "Tier 3: P(qualify), with offer / without",
+              "6.9% / 1.0%"
+            ],
+            [
+              "Tier 3: bunching probability / expected excess",
+              "55.4% / $11.08"
+            ],
+            [
+              "Holdout AUC / Brier, this offer type",
+              "0.949 / 0.090"
+            ],
+            [
+              "Holdout share just above threshold, predicted / observed",
+              "8.7% / 7.9%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Incrementality and guardrails",
+          "summary": "net margin $1.05 per shopper",
+          "metrics": [
+            [
+              "Extra dollars per shopper",
+              "$8.06"
+            ],
+            [
+              "Margin on extra spend",
+              "$3.06"
+            ],
+            [
+              "Expected reward cost",
+              "$2.01"
+            ],
+            [
+              "Net incremental margin \u0394GM",
+              "$1.05"
+            ],
+            [
+              "Organic subsidy rate, indicator / probabilistic",
+              "30.4% / 44.0%"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "LAUNCH",
+          "metrics": [
+            [
+              "Verdict",
+              "LAUNCH"
+            ],
+            [
+              "Reason",
+              "positive margin within guardrails"
+            ],
+            [
+              "Guardrail: Organic subsidy rate",
+              "30.4% (limit 45%)"
+            ],
+            [
+              "True net incremental margin",
+              "-$0.01"
+            ],
+            [
+              "True extra dollars per shopper",
+              "$5.14"
+            ],
+            [
+              "True organic subsidy rate",
+              "54.6%"
+            ],
+            [
+              "True tier 1 qualification",
+              "71.5%"
+            ],
+            [
+              "Model margin has the same sign as truth",
+              "no"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "multi_tier",
+      "number": 2,
+      "slug": "multi_tier_2",
+      "label": "Multi-tier 2",
+      "title": "Multi-tier spend offer 2: Organic Heavy Buyers: spend $60 get $9",
+      "verdict": "REJECT",
+      "correct": true,
+      "chart": {
+        "type": "margin",
+        "labels": [
+          "Margin on extra spend",
+          "Reward cost",
+          "Net margin"
+        ],
+        "model": [
+          0.2355213165283203,
+          -8.685771942138672,
+          -8.450250625610352
+        ],
+        "truth": [
+          0.1378746589999995,
+          -8.6123475,
+          -8.474472841
+        ]
+      },
+      "result": {
+        "expected": -8.450250625610352,
+        "true": -8.474472841,
+        "osr": 0.987774670124054,
+        "true_osr": 0.9651985129489956
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Offer and shoppers",
+          "summary": "Organic Heavy Buyers: spend $60 get $9",
+          "metrics": [
+            [
+              "Offer",
+              "spend $60 get $9"
+            ],
+            [
+              "Segment",
+              "Organic Heavy Buyers"
+            ],
+            [
+              "Shoppers scored",
+              "4,000"
+            ],
+            [
+              "Gross margin share",
+              "38%"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Baseline",
+          "summary": "unpromoted baseline $111.51",
+          "metrics": [
+            [
+              "Mean predicted baseline",
+              "$111.51"
+            ],
+            [
+              "Segment MAE on control trips",
+              "$21.82"
+            ],
+            [
+              "Segment bias (predicted minus observed)",
+              "-$0.02"
+            ],
+            [
+              "Model R\u00b2 on control trips",
+              "0.822"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Offer decomposition",
+          "summary": "tier 1 needs $0.18 more on average",
+          "metrics": [
+            [
+              "Tier 1: threshold distance \u0394B",
+              "$0.18"
+            ],
+            [
+              "Tier 1: median marginal rate r_marg",
+              "900.000"
+            ],
+            [
+              "Tier 1: already qualify on baseline",
+              "97.5%"
+            ],
+            [
+              "Hurdle complexity H",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Response model",
+          "summary": "qualify 97% with offer, 92% without",
+          "metrics": [
+            [
+              "Tier 1: P(qualify), with offer / without",
+              "96.5% / 92.1%"
+            ],
+            [
+              "Tier 1: bunching probability / expected excess",
+              "2.6% / $54.35"
+            ],
+            [
+              "Holdout AUC / Brier, this offer type",
+              "0.949 / 0.090"
+            ],
+            [
+              "Holdout share just above threshold, predicted / observed",
+              "8.7% / 7.9%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Incrementality and guardrails",
+          "summary": "net margin -$8.45 per shopper",
+          "metrics": [
+            [
+              "Extra dollars per shopper",
+              "$0.62"
+            ],
+            [
+              "Margin on extra spend",
+              "$0.24"
+            ],
+            [
+              "Expected reward cost",
+              "$8.69"
+            ],
+            [
+              "Net incremental margin \u0394GM",
+              "-$8.45"
+            ],
+            [
+              "Organic subsidy rate, indicator / probabilistic",
+              "98.8% / 95.5%"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT: loses margin",
+          "metrics": [
+            [
+              "Verdict",
+              "REJECT"
+            ],
+            [
+              "Reason",
+              "loses margin, organic subsidy above limit"
+            ],
+            [
+              "Guardrail: Organic subsidy rate",
+              "98.8% (limit 45%)"
+            ],
+            [
+              "True net incremental margin",
+              "-$8.47"
+            ],
+            [
+              "True extra dollars per shopper",
+              "$0.36"
+            ],
+            [
+              "True organic subsidy rate",
+              "96.5%"
+            ],
+            [
+              "True tier 1 qualification",
+              "95.7%"
+            ],
+            [
+              "Model margin has the same sign as truth",
+              "yes"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "basket",
+      "number": 1,
+      "slug": "basket_1",
+      "label": "Basket 1",
+      "title": "Category basket offer 1: Budget Stretchers: buy 4 Household items, get 2% off",
+      "verdict": "LAUNCH",
+      "correct": false,
+      "chart": {
+        "type": "margin",
+        "labels": [
+          "Margin on extra spend",
+          "Reward cost",
+          "Net margin"
+        ],
+        "model": [
+          0.1926593855023384,
+          -0.1138245016336441,
+          0.0788348838686943
+        ],
+        "truth": [
+          0.06561424438800001,
+          -0.09835179452000001,
+          -0.032737550132
+        ]
+      },
+      "result": {
+        "expected": 0.0788348838686943,
+        "true": -0.032737550132,
+        "osr": 0.35016000270843506,
+        "true_osr": 0.9174086415032501
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Offer and shoppers",
+          "summary": "Budget Stretchers: buy 4 Household items, get 2% off",
+          "metrics": [
+            [
+              "Offer",
+              "buy 4 Household items, get 2% off"
+            ],
+            [
+              "Segment",
+              "Budget Stretchers"
+            ],
+            [
+              "Shoppers scored",
+              "4,000"
+            ],
+            [
+              "Gross margin share",
+              "44%"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Baseline",
+          "summary": "unpromoted baseline 2.18 units",
+          "metrics": [
+            [
+              "Mean predicted baseline",
+              "2.18 units"
+            ],
+            [
+              "Segment MAE on control trips",
+              "1.18 units"
+            ],
+            [
+              "Segment bias (predicted minus observed)",
+              "-0.01 units"
+            ],
+            [
+              "Model R\u00b2 on control trips",
+              "0.660"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Offer decomposition",
+          "summary": "tier 1 needs 1.99 units more on average",
+          "metrics": [
+            [
+              "Tier 1: threshold distance \u0394B",
+              "1.99 units"
+            ],
+            [
+              "Tier 1: median marginal rate r_marg",
+              "0.036"
+            ],
+            [
+              "Tier 1: already qualify on baseline",
+              "11.9%"
+            ],
+            [
+              "Hurdle complexity H",
+              "0.48"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Response model",
+          "summary": "qualify 26% with offer, 22% without",
+          "metrics": [
+            [
+              "Tier 1: P(qualify), with offer / without",
+              "26.5% / 21.7%"
+            ],
+            [
+              "Tier 1: bunching probability / expected excess",
+              "39.4% / 1.24 units"
+            ],
+            [
+              "Holdout AUC / Brier, this offer type",
+              "0.880 / 0.129"
+            ],
+            [
+              "Holdout share just above threshold, predicted / observed",
+              "10.6% / 11.2%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Incrementality and guardrails",
+          "summary": "net margin $0.08 per shopper",
+          "metrics": [
+            [
+              "Extra units per shopper",
+              "0.08 units"
+            ],
+            [
+              "Margin on extra spend",
+              "$0.19"
+            ],
+            [
+              "Expected reward cost",
+              "$0.11"
+            ],
+            [
+              "Net incremental margin \u0394GM",
+              "$0.08"
+            ],
+            [
+              "Organic subsidy rate, indicator / probabilistic",
+              "35.0% / 81.9%"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "LAUNCH",
+          "metrics": [
+            [
+              "Verdict",
+              "LAUNCH"
+            ],
+            [
+              "Reason",
+              "positive margin within guardrails"
+            ],
+            [
+              "Guardrail: Organic subsidy rate",
+              "35.0% (limit 45%)"
+            ],
+            [
+              "True net incremental margin",
+              "-$0.03"
+            ],
+            [
+              "True extra units per shopper",
+              "0.03 units"
+            ],
+            [
+              "True organic subsidy rate",
+              "91.7%"
+            ],
+            [
+              "True tier 1 qualification",
+              "22.9%"
+            ],
+            [
+              "Model margin has the same sign as truth",
+              "no"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "basket",
+      "number": 2,
+      "slug": "basket_2",
+      "label": "Basket 2",
+      "title": "Category basket offer 2: Organic Heavy Buyers: buy 3 Household items, get 25% off",
+      "verdict": "REJECT",
+      "correct": true,
+      "chart": {
+        "type": "margin",
+        "labels": [
+          "Margin on extra spend",
+          "Reward cost",
+          "Net margin"
+        ],
+        "model": [
+          0.3266029357910156,
+          -3.1015024185180664,
+          -2.774899482727051
+        ],
+        "truth": [
+          0.03906242956000039,
+          -2.7855753754499997,
+          -2.7465129458899993
+        ]
+      },
+      "result": {
+        "expected": -2.774899482727051,
+        "true": -2.7465129458899993,
+        "osr": 0.843386173248291,
+        "true_osr": 0.9876868667144004
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Offer and shoppers",
+          "summary": "Organic Heavy Buyers: buy 3 Household items, get 25% off",
+          "metrics": [
+            [
+              "Offer",
+              "buy 3 Household items, get 25% off"
+            ],
+            [
+              "Segment",
+              "Organic Heavy Buyers"
+            ],
+            [
+              "Shoppers scored",
+              "4,000"
+            ],
+            [
+              "Gross margin share",
+              "44%"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Baseline",
+          "summary": "unpromoted baseline 5.35 units",
+          "metrics": [
+            [
+              "Mean predicted baseline",
+              "5.35 units"
+            ],
+            [
+              "Segment MAE on control trips",
+              "2.01 units"
+            ],
+            [
+              "Segment bias (predicted minus observed)",
+              "-0.02 units"
+            ],
+            [
+              "Model R\u00b2 on control trips",
+              "0.660"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Offer decomposition",
+          "summary": "tier 1 needs 0.37 units more on average",
+          "metrics": [
+            [
+              "Tier 1: threshold distance \u0394B",
+              "0.37 units"
+            ],
+            [
+              "Tier 1: median marginal rate r_marg",
+              "402.927"
+            ],
+            [
+              "Tier 1: already qualify on baseline",
+              "69.1%"
+            ],
+            [
+              "Hurdle complexity H",
+              "0.42"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Response model",
+          "summary": "qualify 77% with offer, 70% without",
+          "metrics": [
+            [
+              "Tier 1: P(qualify), with offer / without",
+              "77.0% / 69.6%"
+            ],
+            [
+              "Tier 1: bunching probability / expected excess",
+              "11.5% / 4.13 units"
+            ],
+            [
+              "Holdout AUC / Brier, this offer type",
+              "0.880 / 0.129"
+            ],
+            [
+              "Holdout share just above threshold, predicted / observed",
+              "10.6% / 11.2%"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Incrementality and guardrails",
+          "summary": "net margin -$2.77 per shopper",
+          "metrics": [
+            [
+              "Extra units per shopper",
+              "0.14 units"
+            ],
+            [
+              "Margin on extra spend",
+              "$0.33"
+            ],
+            [
+              "Expected reward cost",
+              "$3.10"
+            ],
+            [
+              "Net incremental margin \u0394GM",
+              "-$2.77"
+            ],
+            [
+              "Organic subsidy rate, indicator / probabilistic",
+              "84.3% / 90.5%"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT: loses margin",
+          "metrics": [
+            [
+              "Verdict",
+              "REJECT"
+            ],
+            [
+              "Reason",
+              "loses margin, organic subsidy above limit"
+            ],
+            [
+              "Guardrail: Organic subsidy rate",
+              "84.3% (limit 45%)"
+            ],
+            [
+              "True net incremental margin",
+              "-$2.75"
+            ],
+            [
+              "True extra units per shopper",
+              "0.02 units"
+            ],
+            [
+              "True organic subsidy rate",
+              "98.8%"
+            ],
+            [
+              "True tier 1 qualification",
+              "69.1%"
+            ],
+            [
+              "Model margin has the same sign as truth",
+              "yes"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "bundle",
+      "number": 1,
+      "slug": "bundle_1",
+      "label": "Bundle 1",
+      "title": "Fixed-price bundle 1: Organic Heavy Buyers: Clean Home bundle",
+      "verdict": "LAUNCH",
+      "correct": true,
+      "chart": {
+        "type": "shares",
+        "labels": [
+          "none",
+          "item_1",
+          "item_2",
+          "item_3",
+          "all_separate",
+          "bundle_duo",
+          "bundle_trio"
+        ],
+        "without": [
+          0.48966526985168457,
+          0.14974641799926758,
+          0.24144291877746582,
+          0.09940949082374573,
+          0.019735924899578094,
+          0.0,
+          0.0
+        ],
+        "with": [
+          0.3934245705604553,
+          0.10996504873037338,
+          0.17730161547660828,
+          0.08139166980981827,
+          0.012191426940262318,
+          0.16424144804477692,
+          0.061484258621931076
+        ]
+      },
+      "result": {
+        "expected": 0.4995079040527344,
+        "true": 0.5120218992233276,
+        "bcr": 0.2818560302257538,
+        "true_bcr": 0.28631916642189026
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Offer and shoppers",
+          "summary": "Organic Heavy Buyers: Clean Home bundle",
+          "metrics": [
+            [
+              "Offer",
+              "Clean Home trio at $14.46 (separately $17.63)"
+            ],
+            [
+              "Segment",
+              "Organic Heavy Buyers"
+            ],
+            [
+              "Shoppers scored",
+              "4,000"
+            ],
+            [
+              "Component prices",
+              "$5.83, $4.95, $6.85"
+            ],
+            [
+              "Duo / trio price",
+              "$9.49 / $14.46"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Baseline",
+          "summary": "without bundle: 51% buy something",
+          "metrics": [
+            [
+              "Buy nothing",
+              "49.0%"
+            ],
+            [
+              "Buy a la carte",
+              "51.0%"
+            ],
+            [
+              "Buy all three separately",
+              "2.0%"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Offer decomposition",
+          "summary": "affinity-adjusted saving $20.79",
+          "metrics": [
+            [
+              "List savings",
+              "$3.17"
+            ],
+            [
+              "PMI of the components",
+              "5.56"
+            ],
+            [
+              "Bundle price advantage \u0394P_B",
+              "$20.79"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Response model",
+          "summary": "23% choose a bundle",
+          "metrics": [
+            [
+              "P(bundle), duo / trio",
+              "16.4% / 6.1%"
+            ],
+            [
+              "P(a la carte) with bundle",
+              "38.1%"
+            ],
+            [
+              "Inclusive value, nest A / nest B",
+              "0.07 / -1.41"
+            ],
+            [
+              "Fitted \u03bb_A / \u03bb_B (truth)",
+              "0.701 / 0.499 (0.7 / 0.5)"
+            ],
+            [
+              "Fitted price sensitivity \u03b2 (truth)",
+              "0.412 (0.4)"
+            ],
+            [
+              "Holdout negative log likelihood",
+              "1.2066"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Incrementality and guardrails",
+          "summary": "net margin $0.500 per shopper",
+          "metrics": [
+            [
+              "Units sold through bundles per shopper",
+              "0.513"
+            ],
+            [
+              "Change in a la carte units",
+              "-0.145"
+            ],
+            [
+              "Cannibalization ratio BCR",
+              "0.282"
+            ],
+            [
+              "Net incremental margin \u0394GM",
+              "$0.500"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "LAUNCH",
+          "metrics": [
+            [
+              "Verdict",
+              "LAUNCH"
+            ],
+            [
+              "Reason",
+              "positive margin within guardrails"
+            ],
+            [
+              "Guardrail: Cannibalization ratio",
+              "0.28 (limit 0.65)"
+            ],
+            [
+              "True net incremental margin",
+              "$0.512"
+            ],
+            [
+              "True cannibalization ratio",
+              "0.286"
+            ],
+            [
+              "True P(bundle)",
+              "23.4%"
+            ],
+            [
+              "Model margin has the same sign as truth",
+              "yes"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "bundle",
+      "number": 2,
+      "slug": "bundle_2",
+      "label": "Bundle 2",
+      "title": "Fixed-price bundle 2: Organic Heavy Buyers: Pasta Dinner bundle",
+      "verdict": "REJECT",
+      "correct": true,
+      "chart": {
+        "type": "shares",
+        "labels": [
+          "none",
+          "item_1",
+          "item_2",
+          "item_3",
+          "all_separate",
+          "bundle_duo",
+          "bundle_trio"
+        ],
+        "without": [
+          0.16142255067825317,
+          0.22642216086387634,
+          0.14713691174983978,
+          0.10106027126312256,
+          0.3639581799507141,
+          0.0,
+          0.0
+        ],
+        "with": [
+          0.09331724792718887,
+          0.12700484693050385,
+          0.08167926222085953,
+          0.059244219213724136,
+          0.18853385746479034,
+          0.1653372049331665,
+          0.28488337993621826
+        ]
+      },
+      "result": {
+        "expected": -0.14224585890769958,
+        "true": -0.1398685723543167,
+        "bcr": 0.6183655858039856,
+        "true_bcr": 0.6156965494155884
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "name": "Offer and shoppers",
+          "summary": "Organic Heavy Buyers: Pasta Dinner bundle",
+          "metrics": [
+            [
+              "Offer",
+              "Pasta Dinner trio at $7.04 (separately $8.58)"
+            ],
+            [
+              "Segment",
+              "Organic Heavy Buyers"
+            ],
+            [
+              "Shoppers scored",
+              "4,000"
+            ],
+            [
+              "Component prices",
+              "$2.10, $2.93, $3.55"
+            ],
+            [
+              "Duo / trio price",
+              "$4.43 / $7.04"
+            ]
+          ]
+        },
+        {
+          "stage": 2,
+          "name": "Baseline",
+          "summary": "without bundle: 84% buy something",
+          "metrics": [
+            [
+              "Buy nothing",
+              "16.1%"
+            ],
+            [
+              "Buy a la carte",
+              "83.9%"
+            ],
+            [
+              "Buy all three separately",
+              "36.4%"
+            ]
+          ]
+        },
+        {
+          "stage": 3,
+          "name": "Offer decomposition",
+          "summary": "affinity-adjusted saving $11.34",
+          "metrics": [
+            [
+              "List savings",
+              "$1.54"
+            ],
+            [
+              "PMI of the components",
+              "6.36"
+            ],
+            [
+              "Bundle price advantage \u0394P_B",
+              "$11.34"
+            ]
+          ]
+        },
+        {
+          "stage": 4,
+          "name": "Response model",
+          "summary": "45% choose a bundle",
+          "metrics": [
+            [
+              "P(bundle), duo / trio",
+              "16.5% / 28.5%"
+            ],
+            [
+              "P(a la carte) with bundle",
+              "45.6%"
+            ],
+            [
+              "Inclusive value, nest A / nest B",
+              "2.45 / 3.35"
+            ],
+            [
+              "Fitted \u03bb_A / \u03bb_B (truth)",
+              "0.701 / 0.499 (0.7 / 0.5)"
+            ],
+            [
+              "Fitted price sensitivity \u03b2 (truth)",
+              "0.412 (0.4)"
+            ],
+            [
+              "Holdout negative log likelihood",
+              "1.2066"
+            ]
+          ]
+        },
+        {
+          "stage": 5,
+          "name": "Incrementality and guardrails",
+          "summary": "net margin -$0.142 per shopper",
+          "metrics": [
+            [
+              "Units sold through bundles per shopper",
+              "1.185"
+            ],
+            [
+              "Change in a la carte units",
+              "-0.733"
+            ],
+            [
+              "Cannibalization ratio BCR",
+              "0.618"
+            ],
+            [
+              "Net incremental margin \u0394GM",
+              "-$0.142"
+            ]
+          ]
+        },
+        {
+          "stage": 6,
+          "name": "Decision",
+          "summary": "REJECT: loses margin",
+          "metrics": [
+            [
+              "Verdict",
+              "REJECT"
+            ],
+            [
+              "Reason",
+              "loses margin"
+            ],
+            [
+              "Guardrail: Cannibalization ratio",
+              "0.62 (limit 0.65)"
+            ],
+            [
+              "True net incremental margin",
+              "-$0.140"
+            ],
+            [
+              "True cannibalization ratio",
+              "0.616"
+            ],
+            [
+              "True P(bundle)",
+              "45.2%"
+            ],
+            [
+              "Model margin has the same sign as truth",
+              "yes"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

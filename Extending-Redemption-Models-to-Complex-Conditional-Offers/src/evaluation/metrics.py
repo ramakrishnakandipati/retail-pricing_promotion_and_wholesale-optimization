@@ -105,6 +105,23 @@ def aggregate(frame: pd.DataFrame) -> dict:
             "incremental_true": float(((frame.y - frame.y0) * frame.unit_price).mean())}
 
 
+def true_choice_model(service: Service):
+    """A nested logit holding the generating parameters, to score decisions against."""
+    cfg, truth = service.cfg, service.cfg["bundle_truth"]
+    model = type(service.bundle)(len(service.families), affinity_min=cfg["economics"]["affinity_min"])
+    segments = list(cfg["segments"].values())
+    inverse = lambda v: torch.log(torch.expm1(torch.tensor(v, dtype=torch.float32)))
+    with torch.no_grad():
+        model.a_item.fill_(truth["alpha_base"] + truth["seg_offset"][0])
+        model.a_seg_free.copy_(torch.tensor(truth["seg_offset"][1:]) - truth["seg_offset"][0])
+        model.w_affinity.fill_(truth["affinity_weight"])
+        model.raw_beta.copy_(inverse([s["beta"] for s in segments]))
+        model.delta.copy_(torch.tensor([s["delta"] for s in segments]))
+        model.raw_gamma.copy_(inverse(truth["gamma"]))
+        model.raw_lambda.copy_(torch.logit(torch.tensor([truth["lambda_a"], truth["lambda_b"]])))
+    return model.to(service.device).eval()
+
+
 def bundle_report(service: Service) -> dict:
     """Holdout BCR and bundle margin under the fitted and under the generating parameters."""
     cfg, truth = service.cfg, service.cfg["bundle_truth"]
@@ -113,18 +130,8 @@ def bundle_report(service: Service) -> dict:
     batch = event_batch(hold, service.device)
     batch["offered"] = torch.ones_like(batch["offered"])
     costs = torch.tensor([f["unit_costs"] for f in service.families], device=service.device)[batch["family"]]
-    true_model = type(service.bundle)(len(service.families), affinity_min=cfg["economics"]["affinity_min"])
-    segments = list(cfg["segments"].values())
-    inverse = lambda v: torch.log(torch.expm1(torch.tensor(v, dtype=torch.float32)))
+    true_model = true_choice_model(service)
     with torch.no_grad():
-        true_model.a_item.fill_(truth["alpha_base"] + truth["seg_offset"][0])
-        true_model.a_seg_free.copy_(torch.tensor(truth["seg_offset"][1:]) - truth["seg_offset"][0])
-        true_model.w_affinity.fill_(truth["affinity_weight"])
-        true_model.raw_beta.copy_(inverse([s["beta"] for s in segments]))
-        true_model.delta.copy_(torch.tensor([s["delta"] for s in segments]))
-        true_model.raw_gamma.copy_(inverse(truth["gamma"]))
-        true_model.raw_lambda.copy_(torch.logit(torch.tensor([truth["lambda_a"], truth["lambda_b"]])))
-        true_model.to(service.device)
         result = {}
         for name, model in (("model", service.bundle), ("true", true_model)):
             with_b = model(batch)[0].exp()

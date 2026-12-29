@@ -2,75 +2,75 @@
   "holdout_start_day": 150,
   "device": "cuda",
   "hurdle": {
-    "bce": 0.0062635280871041225,
-    "bce_pooled": 0.00466981249858435,
+    "bce": 0.006263529126198287,
+    "bce_pooled": 0.004669805048003753,
     "window_share_observed": 0.08454945218752329,
-    "window_share_predicted": 0.08921926468610764,
-    "auc": 0.9407554498501363,
-    "brier": 0.09521555930504307,
-    "excess_mae": 15.270038897971435,
+    "window_share_predicted": 0.08921925723552704,
+    "auc": 0.9407554523125127,
+    "brier": 0.0952155584503185,
+    "excess_mae": 15.270038996236527,
     "bce_by_offer_tier": {
       "multi_tier_tier1": 0.005084122109540831,
       "multi_tier_tier2": 0.013207144938172127,
       "multi_tier_tier3": 0.0035314789417065923,
       "spend_tier1": 0.00035214285797391387,
-      "units_tier1": 0.005438431221458234
+      "units_tier1": 0.005438438672038831
     }
   },
   "overall": {
     "trips": 33475,
     "redemption_rate": 0.43593726661687826,
-    "delta_gm_model": -1.1692932129001838,
+    "delta_gm_model": -1.1692932277760937,
     "delta_gm_true": -1.5216494516624348,
-    "osr_model": 0.5102686235523777,
-    "osr_probabilistic": 0.6298332560655938,
+    "osr_model": 0.5102686282768504,
+    "osr_probabilistic": 0.62983326249299,
     "osr_true": 0.6990999264841158,
-    "incremental_model": 3.3639472853956875,
+    "incremental_model": 3.363947191524599,
     "incremental_true": 2.410648779088872
   },
   "by_segment": {
     "Budget Stretchers": {
       "trips": 11686,
       "redemption_rate": 0.4104911860345713,
-      "delta_gm_model": -0.3828941929010669,
+      "delta_gm_model": -0.38289421741739454,
       "delta_gm_true": -0.7596365079582406,
-      "osr_model": 0.28978170074974535,
-      "osr_probabilistic": 0.43999772883498545,
+      "osr_model": 0.28978170813238036,
+      "osr_probabilistic": 0.4399977416985459,
       "osr_true": 0.5116506514124101,
-      "incremental_model": 4.292291630121998,
+      "incremental_model": 4.292291481488452,
       "incremental_true": 3.4233336470990934
     },
     "Organic Heavy Buyers": {
       "trips": 6635,
       "redemption_rate": 0.774076865109269,
-      "delta_gm_model": -4.344813701156264,
+      "delta_gm_model": -4.344813730214865,
       "delta_gm_true": -4.92237491810098,
-      "osr_model": 0.7558704289418545,
-      "osr_probabilistic": 0.8194026175672183,
+      "osr_model": 0.7558704294566341,
+      "osr_probabilistic": 0.8194026171362612,
       "osr_true": 0.8998572850285401,
-      "incremental_model": 3.7686455640319285,
+      "incremental_model": 3.7686454539549374,
       "incremental_true": 1.846541118311982
     },
     "Promo Cherry-Pickers": {
       "trips": 8528,
       "redemption_rate": 0.3393527204502814,
-      "delta_gm_model": -0.335519161786784,
+      "delta_gm_model": -0.3355191613977007,
       "delta_gm_true": -0.6521746229831145,
-      "osr_model": 0.2740105187538089,
-      "osr_probabilistic": 0.4457966836150891,
+      "osr_model": 0.27401052244543855,
+      "osr_probabilistic": 0.445796690213559,
       "osr_true": 0.5111172425954725,
-      "incremental_model": 3.058932882568752,
+      "incremental_model": 3.058932839108238,
       "incremental_true": 2.3399125281425888
     },
     "Convenience Combo Buyers": {
       "trips": 6626,
       "redemption_rate": 0.2665258074252943,
-      "delta_gm_model": -0.44950836774860786,
+      "delta_gm_model": -0.44950837106698355,
       "delta_gm_true": -0.5792937512828252,
-      "osr_model": 0.34641212245121344,
-      "osr_probabilistic": 0.5696789215816963,
+      "osr_model": 0.34641212723105635,
+      "osr_probabilistic": 0.5696789309790624,
       "osr_true": 0.628143483797934,
-      "incremental_model": 1.713986183084337,
+      "incremental_model": 1.713986137142444,
       "incremental_true": 1.2805337337760339
     }
   },
@@ -78,34 +78,34 @@
     "multi_tier": {
       "trips": 16805,
       "redemption_rate": 0.5435287116929485,
-      "delta_gm_model": -1.211838205557853,
+      "delta_gm_model": -1.2118382380592532,
       "delta_gm_true": -1.869843641773282,
-      "osr_model": 0.4815747766100617,
-      "osr_probabilistic": 0.6064609324508071,
+      "osr_model": 0.4815747813464191,
+      "osr_probabilistic": 0.6064609380759433,
       "osr_true": 0.6988958241686305,
-      "incremental_model": 5.554612175711042,
+      "incremental_model": 5.554612030577472,
       "incremental_true": 3.882595656054746
     },
     "spend": {
       "trips": 7314,
       "redemption_rate": 0.34577522559474977,
-      "delta_gm_model": -1.6323805441691508,
+      "delta_gm_model": -1.6323805465449033,
       "delta_gm_true": -1.7567255674049769,
-      "osr_model": 0.6251078480886639,
-      "osr_probabilistic": 0.6598276019989796,
+      "osr_model": 0.6251078505056524,
+      "osr_probabilistic": 0.659827606148384,
       "osr_true": 0.6523776970491358,
-      "incremental_model": 2.0152863918194344,
+      "incremental_model": 2.0152863458798236,
       "incremental_true": 1.7454662291495762
     },
     "units": {
       "trips": 9356,
       "redemption_rate": 0.31316802052159043,
-      "delta_gm_model": -0.7308591232771232,
+      "delta_gm_model": -0.7308591162665193,
       "delta_gm_true": -0.7124628253954681,
-      "osr_model": 0.46263288807663117,
-      "osr_probabilistic": 0.7198546744558929,
+      "osr_model": 0.46263289642581534,
+      "osr_probabilistic": 0.719854692258979,
       "osr_true": 0.8076272404031724,
-      "incremental_model": 0.48344090380817134,
+      "incremental_model": 0.4834408645432359,
       "incremental_true": 0.28677938007695597
     }
   },
@@ -224,9 +224,9 @@
     }
   },
   "kpis": {
-    "bce": 0.0062635280871041225,
-    "osr": 0.5102686235523777,
-    "delta_gm": -1.1692932129001838,
+    "bce": 0.006263529126198287,
+    "osr": 0.5102686282768504,
+    "delta_gm": -1.1692932277760937,
     "bcr": 0.39509356021881104
   }
 }

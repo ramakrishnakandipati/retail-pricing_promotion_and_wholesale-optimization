@@ -1,4 +1,4 @@
-"""Five-tab workbench over the trained models."""
+"""Six-tab workbench over the trained models."""
 from __future__ import annotations
 
 import sys
@@ -18,6 +18,62 @@ from src.utils import out_dir, read_json
 
 BLUE, ORANGE, AQUA, VIOLET, GREY = "#257de0", "#f47230", "#00b894", "#6a4ce2", "#b9bec6"
 ALL = "All shoppers"
+
+
+def render_flow(flow):
+    st.markdown(f"#### {flow['title']}")
+    banner = (f"**{flow['verdict']}** · model {money(flow['result']['expected'], 3)} per shopper · truth "
+              f"{money(flow['result']['true'], 3)} · " + ("same sign" if flow["correct"] else "**the model is wrong here**"))
+    (st.success if flow["verdict"] == "LAUNCH" and flow["correct"] else
+     st.info if flow["correct"] else st.warning)(banner)
+    nodes = "".join(f's{s["stage"]} [label="{s["stage"]}. {s["name"]}\\n{s["summary"]}"];' for s in flow["stages"])
+    nodes = nodes.replace("$", "USD ")
+    st.graphviz_chart("digraph { rankdir=TB; node [shape=box, style=rounded, fontsize=11, width=6]; "
+                      f"{nodes} s1->s2->s3->s4->s5->s6; }}")
+    for stage in flow["stages"]:
+        st.markdown(f"##### Stage {stage['stage']}: {stage['name']}")
+        st.table(pd.DataFrame(stage["metrics"], columns=["Metric", "Value"]).set_index("Metric")
+                 .map(lambda v: v.replace("$", "\\$")))
+        if stage["stage"] == 5:
+            flow_chart(flow)
+
+
+def flow_chart(flow):
+    data, fig = flow["chart"], go.Figure()
+    if data["type"] == "margin":
+        fig.add_bar(x=data["labels"], y=data["model"], name="model", marker_color=BLUE)
+        fig.add_bar(x=data["labels"], y=data["truth"], name="synthetic truth", marker_color=GREY)
+        title, axis = "Margin per shopper, model against truth", "$"
+    else:
+        labels = [k.replace("_", " ") for k in data["labels"]]
+        fig.add_bar(x=labels, y=data["without"], name="without bundle", marker_color=GREY)
+        fig.add_bar(x=labels, y=data["with"], name="with bundle", marker_color=BLUE)
+        title, axis = "Choice shares", "share"
+    fig.update_layout(title=title, yaxis_title=axis, height=320, margin=dict(l=10, r=10, t=50, b=10),
+                      legend=dict(orientation="h", y=-0.2))
+    st.plotly_chart(fig, key=f"flow_{flow['slug']}")
+
+
+def end_to_end():
+    path = metrics_dir / "flow_examples.json"
+    if not path.exists():
+        st.info("Run `python -m src.flow` to build the end-to-end examples.")
+        return
+    flows = read_json(path)
+    st.subheader("Overall metrics by stage")
+    st.table(pd.DataFrame(flows["overall"], columns=["Stage", "Metric", "Value"]).set_index("Stage")
+             .map(lambda v: v.replace("$", "\\$")))
+    st.subheader("All examples")
+    st.dataframe(pd.DataFrame([{"Example": f["title"], "Verdict": f["verdict"],
+                                "Model margin ($)": round(f["result"]["expected"], 3),
+                                "True margin ($)": round(f["result"]["true"], 3),
+                                "Sign matches": "yes" if f["correct"] else "no"} for f in flows["flows"]]),
+                 hide_index=True)
+    st.caption("Examples are chosen from model estimates only; the synthetic truth is used afterwards to check them.")
+    st.subheader("Stage-by-stage flows")
+    for tab, flow in zip(st.tabs([f["label"] for f in flows["flows"]]), flows["flows"]):
+        with tab:
+            render_flow(flow)
 
 
 def money(value, digits=2):
@@ -288,7 +344,8 @@ def optimizer():
     st.markdown(FORMULAS)
 
 
-tabs = st.tabs(["Executive Overview", "Offer Decomposer", "Bunching Simulator", "Bundle Lab", "Offer Optimizer"])
-for tab, render in zip(tabs, (overview, decomposer, simulator, bundle_lab, optimizer)):
+tabs = st.tabs(["Executive Overview", "Offer Decomposer", "Bunching Simulator", "Bundle Lab", "Offer Optimizer",
+                "End-to-End Flow"])
+for tab, render in zip(tabs, (overview, decomposer, simulator, bundle_lab, optimizer, end_to_end)):
     with tab:
         render()

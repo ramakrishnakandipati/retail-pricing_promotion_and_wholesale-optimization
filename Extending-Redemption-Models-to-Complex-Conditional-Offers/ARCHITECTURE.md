@@ -17,6 +17,8 @@ flowchart LR
   O --> S
   S --> A[Flask API]
   S --> U[Streamlit]
+  S --> W[flow.py<br/>stage-by-stage examples]
+  W --> U
 ```
 
 ## Design decisions
