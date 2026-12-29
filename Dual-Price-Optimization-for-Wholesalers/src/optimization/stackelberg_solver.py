@@ -56,6 +56,7 @@ class PairBatch:
     grid: torch.Tensor
     grid_mask: torch.Tensor
     group: torch.Tensor    # SKU-DMA parity group index
+    table: torch.Tensor | None = None   # optional (N, G) demand on the grid; replaces the log-linear form
 
     def __len__(self) -> int:
         return len(self.c_w)
@@ -65,7 +66,8 @@ class PairBatch:
         return self.c_w.device
 
     def slice(self, sl: slice) -> "PairBatch":
-        return PairBatch(*(getattr(self, f)[sl] for f in self.__dataclass_fields__))
+        values = (getattr(self, f) for f in self.__dataclass_fields__)
+        return PairBatch(*(None if v is None else v[sl] for v in values))
 
 
 def make_batch(pairs: pd.DataFrame, mu: np.ndarray, eta: np.ndarray, delta: np.ndarray,
@@ -91,6 +93,9 @@ def make_batch(pairs: pd.DataFrame, mu: np.ndarray, eta: np.ndarray, delta: np.n
 
 def demand(batch: PairBatch, price: torch.Tensor) -> torch.Tensor:
     """D(p_r) for price of shape (N, ...)."""
+    if batch.table is not None:                        # tabulated demand: prices must lie on the grid
+        idx = torch.searchsorted(batch.grid.contiguous(), price.reshape(len(batch), -1).contiguous())
+        return torch.gather(batch.table, 1, idx.clamp(max=batch.grid.shape[1] - 1)).reshape(price.shape)
     shape = (len(batch),) + (1,) * (price.dim() - 1)
     promo = price <= batch.p_promo.view(shape) + 1e-4
     return torch.exp(batch.mu.view(shape) + batch.eta.view(shape) * torch.log(price)

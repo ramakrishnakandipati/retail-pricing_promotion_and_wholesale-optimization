@@ -534,6 +534,11 @@ m_{r,k}(p_r) = \frac{p_r - (p_w - a_{\text{off}}) + a_{\text{scan}}\,\mathbb{I}(
 | $`B_{\text{trade}}`$ | Total trade spend budget cap (USD per week). |
 | $`m_{w,\min}`$ | Minimum wholesaler margin floor. |
 
+## Presentation
+
+The slide deck with the full flow, model comparisons, scenarios and glossary is in
+[presentation/](presentation/README.md).
+
 ## Modelling decisions and limits
 
 - **Pass-through in the solver.** The retailer's response is the exact argmax over its price grid. The ECM

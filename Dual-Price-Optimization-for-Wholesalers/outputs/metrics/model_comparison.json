@@ -1,0 +1,110 @@
+{
+  "demand": {
+    "Historical mean": {
+      "wape": 0.2623724413149343,
+      "rmse": 117.83658075720331,
+      "r2": 0.736547935509694
+    },
+    "Per-pair regression": {
+      "wape": 0.10135141454423655,
+      "rmse": 47.573810264927495,
+      "r2": 0.9570584996661171,
+      "eta_mae": 0.3333848770943278,
+      "eta_corr": 0.7367217829629458,
+      "negative_share": 1.0
+    },
+    "XGBoost": {
+      "wape": 0.11602981962782093,
+      "rmse": 55.5420572742892,
+      "r2": 0.9414690914213738,
+      "eta_mae": 1.4437665622370672,
+      "eta_corr": 0.2995308517412867,
+      "negative_share": 1.0
+    },
+    "ElasticityNet": {
+      "wape": 0.09792557510985257,
+      "rmse": 46.003775694677074,
+      "r2": 0.9598460479227325,
+      "eta_mae": 0.14705305924541814,
+      "eta_corr": 0.9420924496227155,
+      "negative_share": 1.0
+    }
+  },
+  "passthrough": {
+    "No price change": {
+      "rmse": 0.7615089187483842,
+      "r2": -5.094219412304923e-06
+    },
+    "Pooled symmetric ECM": {
+      "rmse": 0.518998862349458,
+      "r2": 0.5355007299333048,
+      "tau_up_mae": 0.16986613281315655,
+      "tau_down_mae": 0.1899639275242028
+    },
+    "Pooled asymmetric ECM": {
+      "rmse": 0.5185096689065288,
+      "r2": 0.5363759646337998,
+      "tau_up_mae": 0.09386975387806333,
+      "tau_down_mae": 0.16112053531202264
+    },
+    "Per-channel asymmetric ECM": {
+      "rmse": 0.44646699246231225,
+      "r2": 0.6562593153024847,
+      "tau_up_mae": 0.027650764870556687,
+      "tau_down_mae": 0.03074641237124108
+    },
+    "Hierarchical asymmetric ECM": {
+      "rmse": 0.44799915432929976,
+      "r2": 0.6538960048178983,
+      "tau_up_mae": 0.07122969707758288,
+      "tau_down_mae": 0.06512424856311096
+    }
+  },
+  "shelf_price": {
+    "Naive markup": {
+      "exact_match": 0.1625,
+      "mae": 0.6529167756239571,
+      "trigger_accuracy": 0.3333333333333333
+    },
+    "Pass-through ECM forecast": {
+      "exact_match": 0.125,
+      "mae": 0.7483334449927009,
+      "trigger_accuracy": 0.33958333333333335
+    },
+    "Best response (learned demand)": {
+      "exact_match": 0.675,
+      "mae": 0.3283333480358124,
+      "trigger_accuracy": 0.6770833333333334
+    }
+  },
+  "decision": {
+    "Per-pair regression": {
+      "true_profit": 497777.75,
+      "planned_profit": 563157.9375,
+      "trade_spend": 27356.458984375,
+      "volume": 177261.578125,
+      "share_of_oracle": 0.8899790636386716
+    },
+    "XGBoost": {
+      "true_profit": 437114.8125,
+      "planned_profit": 617754.4375,
+      "trade_spend": 13244.056640625,
+      "volume": 152727.5,
+      "share_of_oracle": 0.7815195265986548
+    },
+    "ElasticityNet": {
+      "true_profit": 511225.5,
+      "planned_profit": 562547.125,
+      "trade_spend": 24339.5,
+      "volume": 184508.890625,
+      "share_of_oracle": 0.9140223559574765
+    },
+    "Oracle (true demand)": {
+      "true_profit": 559314.0,
+      "planned_profit": 559314.0,
+      "trade_spend": 40000.16015625,
+      "volume": 205171.90625,
+      "share_of_oracle": 1.0
+    }
+  }
+}

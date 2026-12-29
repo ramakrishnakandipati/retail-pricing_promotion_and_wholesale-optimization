@@ -120,6 +120,16 @@ def test_flows_cover_each_channel(engine):
         assert f["verdict"] == ("ADOPT" if f["predicted_change"] > 0 else "KEEP STATUS QUO")
 
 
+def test_tabulated_demand_matches_parametric(engine):
+    """A demand table built from the log-linear form must give the same solution."""
+    ids, cons = one_dma(engine), st.Constraints.from_config()
+    batch = engine.batch(ids)
+    expected = st.solve(batch, cons)
+    batch.table = st.demand(batch, batch.grid)
+    got = st.solve(batch, cons)
+    assert torch.allclose(got.p_w, expected.p_w) and torch.allclose(got.a_scan, expected.a_scan)
+
+
 def test_health(client):
     body = client.get("/health")
     assert body.status_code == 200

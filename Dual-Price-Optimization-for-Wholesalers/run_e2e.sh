@@ -32,6 +32,7 @@ step 3 "pass-through ECM"; run python -m src.models.passthrough_ecm
 step 4 "optimise and backtest"; run python -m src.evaluation.backtester
 step 5 "visualisations";   run python -m src.evaluation.visualizer
                            run python -m src.evaluation.flow
+                           run python -m src.evaluation.model_comparison
 step 6 "pytest";           run python -m pytest -q tests -p no:cacheprovider
 step 7 "screenshots (starts and stops API and UI)"; run python tests/capture_screenshots.py
 step 8 "README results";   run python scripts/build_readme_results.py
