@@ -1,0 +1,688 @@
+{
+ "examples": [
+  {
+   "label": "Warm example 1",
+   "sku_id": "SKU0041",
+   "name": "Basics Co Pasta (large)",
+   "department": "Pantry",
+   "is_cold": false,
+   "stages": [
+    {
+     "key": "data",
+     "title": "Data",
+     "summary": "1,840 training rows, mean 44.7 units per store-week",
+     "metrics": {
+      "Training rows": "1,840",
+      "Holdout rows": "240",
+      "Mean weekly units per store": "44.7",
+      "Mean price": "4.90",
+      "Price variation (CV)": "10.6%"
+     },
+     "note": "Basics Co pasta, large pack. Great value for every week."
+    },
+    {
+     "key": "graph",
+     "title": "Similarity graph",
+     "summary": "68 neighbours, degree 8.22",
+     "metrics": {
+      "Neighbours": "68",
+      "Weighted degree": "8.22",
+      "Weight in own department": "49%",
+      "Weight on same hidden archetype": "43%"
+     },
+     "note": "The archetype is hidden from the models; it is shown to judge the graph. A random neighbour would share it about 13% of the time.",
+     "table": [
+      {
+       "neighbour": "SKU0326",
+       "name": "Basics Co Pasta Sauce (large)",
+       "weight": 0.507,
+       "text": 0.8,
+       "basket": 0.0,
+       "attribute": 0.75,
+       "elasticity": -1.86
+      },
+      {
+       "neighbour": "SKU0157",
+       "name": "Basics Co Oat Drink (regular)",
+       "weight": 0.401,
+       "text": 0.691,
+       "basket": 0.0,
+       "attribute": 0.5,
+       "elasticity": -2.92
+      },
+      {
+       "neighbour": "SKU0545",
+       "name": "PlainGood Pasta (regular)",
+       "weight": 0.399,
+       "text": 0.806,
+       "basket": 0.22,
+       "attribute": 0.0,
+       "elasticity": -2.41
+      },
+      {
+       "neighbour": "SKU0398",
+       "name": "SaveRight Pasta Sauce (regular)",
+       "weight": 0.389,
+       "text": 0.784,
+       "basket": 0.214,
+       "attribute": 0.0,
+       "elasticity": -2.29
+      },
+      {
+       "neighbour": "SKU0329",
+       "name": "DailyMart Pasta (large)",
+       "weight": 0.327,
+       "text": 0.693,
+       "basket": 0.0,
+       "attribute": 0.2,
+       "elasticity": -2.0
+      }
+     ]
+    },
+    {
+     "key": "control",
+     "title": "Control function",
+     "summary": "elasticity OLS -1.14, corrected -2.58",
+     "metrics": {
+      "OLS elasticity (biased)": "-1.14",
+      "With control function": "-2.58",
+      "True elasticity": "-2.47",
+      "Residual sd": "0.072"
+     },
+     "note": "Single-SKU regressions without pooling, so they are noisy."
+    },
+    {
+     "key": "elasticity",
+     "title": "Elasticity posterior",
+     "summary": "Graph-CAR -2.48, taxonomy -2.47, true -2.47",
+     "metrics": {
+      "Graph-CAR mean": "-2.48",
+      "Graph-CAR 90% HDI": "-2.67 to -2.29",
+      "Taxonomy mean": "-2.47",
+      "Taxonomy 90% HDI": "-2.66 to -2.29",
+      "True elasticity": "-2.47",
+      "Graph-CAR abs. error": "0.01",
+      "Taxonomy abs. error": "0.00"
+     },
+     "note": "Posterior from the joint Bayesian fit."
+    },
+    {
+     "key": "forecast",
+     "title": "Holdout forecast (last 12 weeks)",
+     "summary": "WAPE 0.462, taxonomy 0.462",
+     "metrics": {
+      "Mean actual units": "38.5",
+      "Graph-CAR WAPE": "0.462",
+      "Graph-CAR RMSE": "29.58",
+      "Taxonomy WAPE": "0.462",
+      "Taxonomy RMSE": "29.58"
+     },
+     "note": "Store-week units. WAPE includes the simulator's noise, which no model can remove."
+    },
+    {
+     "key": "price",
+     "title": "Price optimisation",
+     "summary": "5.67 to 5.43 (-4%), true profit +0.3%",
+     "metrics": {
+      "Unit cost": "3.31",
+      "Current price": "5.67",
+      "Optimal price": "5.43",
+      "Price change": "-4.3%",
+      "Weekly units": "560 to 627",
+      "Profit lift, model belief": "+0.4%",
+      "Profit lift, true demand": "+0.3%",
+      "At guardrail": "no"
+     },
+     "note": "The optimum lies inside the price guardrail."
+    }
+   ]
+  },
+  {
+   "label": "Warm example 2",
+   "sku_id": "SKU0216",
+   "name": "Atelier Nine Cereal (large)",
+   "department": "Pantry",
+   "is_cold": false,
+   "stages": [
+    {
+     "key": "data",
+     "title": "Data",
+     "summary": "1,840 training rows, mean 25.6 units per store-week",
+     "metrics": {
+      "Training rows": "1,840",
+      "Holdout rows": "240",
+      "Mean weekly units per store": "25.6",
+      "Mean price": "9.73",
+      "Price variation (CV)": "16.1%"
+     },
+     "note": "Atelier Nine cereal, large pack. Fun flavour for a sweet moment."
+    },
+    {
+     "key": "graph",
+     "title": "Similarity graph",
+     "summary": "50 neighbours, degree 6.70",
+     "metrics": {
+      "Neighbours": "50",
+      "Weighted degree": "6.70",
+      "Weight in own department": "48%",
+      "Weight on same hidden archetype": "35%"
+     },
+     "note": "The archetype is hidden from the models; it is shown to judge the graph. A random neighbour would share it about 13% of the time.",
+     "table": [
+      {
+       "neighbour": "SKU0079",
+       "name": "Atelier Nine Tea (regular)",
+       "weight": 0.33,
+       "text": 0.669,
+       "basket": 0.0,
+       "attribute": 0.25,
+       "elasticity": -1.65
+      },
+      {
+       "neighbour": "SKU0540",
+       "name": "Atelier Nine Cereal (single)",
+       "weight": 0.33,
+       "text": 0.825,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.57
+      },
+      {
+       "neighbour": "SKU0150",
+       "name": "Atelier Nine Coffee (regular)",
+       "weight": 0.3,
+       "text": 0.75,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.92
+      },
+      {
+       "neighbour": "SKU0360",
+       "name": "PlainGood Cereal (single)",
+       "weight": 0.28,
+       "text": 0.701,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.85
+      },
+      {
+       "neighbour": "SKU0044",
+       "name": "Atelier Nine Sparkling Water (regular)",
+       "weight": 0.273,
+       "text": 0.683,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.87
+      }
+     ]
+    },
+    {
+     "key": "control",
+     "title": "Control function",
+     "summary": "elasticity OLS 0.07, corrected -0.82",
+     "metrics": {
+      "OLS elasticity (biased)": "0.07",
+      "With control function": "-0.82",
+      "True elasticity": "-0.91",
+      "Residual sd": "0.081"
+     },
+     "note": "Single-SKU regressions without pooling, so they are noisy."
+    },
+    {
+     "key": "elasticity",
+     "title": "Elasticity posterior",
+     "summary": "Graph-CAR -0.86, taxonomy -0.86, true -0.91",
+     "metrics": {
+      "Graph-CAR mean": "-0.86",
+      "Graph-CAR 90% HDI": "-1.00 to -0.73",
+      "Taxonomy mean": "-0.86",
+      "Taxonomy 90% HDI": "-0.99 to -0.72",
+      "True elasticity": "-0.91",
+      "Graph-CAR abs. error": "0.06",
+      "Taxonomy abs. error": "0.06"
+     },
+     "note": "Posterior from the joint Bayesian fit."
+    },
+    {
+     "key": "forecast",
+     "title": "Holdout forecast (last 12 weeks)",
+     "summary": "WAPE 0.427, taxonomy 0.427",
+     "metrics": {
+      "Mean actual units": "28.2",
+      "Graph-CAR WAPE": "0.427",
+      "Graph-CAR RMSE": "16.11",
+      "Taxonomy WAPE": "0.427",
+      "Taxonomy RMSE": "16.11"
+     },
+     "note": "Store-week units. WAPE includes the simulator's noise, which no model can remove."
+    },
+    {
+     "key": "price",
+     "title": "Price optimisation",
+     "summary": "8.40 to 10.08 (+20%), true profit +26.4%",
+     "metrics": {
+      "Unit cost": "5.06",
+      "Current price": "8.40",
+      "Optimal price": "10.08",
+      "Price change": "+20.0%",
+      "Weekly units": "562 to 478",
+      "Profit lift, model belief": "+27.7%",
+      "Profit lift, true demand": "+26.4%",
+      "At guardrail": "yes"
+     },
+     "note": "At the guardrail, the price limit and not the model decides the price."
+    }
+   ]
+  },
+  {
+   "label": "Cold-start example 1",
+   "sku_id": "SKU0082",
+   "name": "ThriftLine Orange Juice (large)",
+   "department": "Beverages",
+   "is_cold": true,
+   "stages": [
+    {
+     "key": "data",
+     "title": "Data",
+     "summary": "no sales history, description and attributes only",
+     "metrics": {
+      "Training rows": "0",
+      "Holdout rows": "240",
+      "List price": "2.83"
+     },
+     "note": "ThriftLine orange juice, large pack. Family favourite at home."
+    },
+    {
+     "key": "graph",
+     "title": "Similarity graph",
+     "summary": "28 neighbours, degree 10.52",
+     "metrics": {
+      "Neighbours": "28",
+      "Weighted degree": "10.52",
+      "Weight in own department": "57%",
+      "Weight on same hidden archetype": "28%"
+     },
+     "note": "The archetype is hidden from the models; it is shown to judge the graph. A random neighbour would share it about 13% of the time.",
+     "table": [
+      {
+       "neighbour": "SKU0265",
+       "name": "ThriftLine Oat Drink (large)",
+       "weight": 0.745,
+       "text": 0.741,
+       "basket": 0.0,
+       "attribute": 0.75,
+       "elasticity": -2.71
+      },
+      {
+       "neighbour": "SKU0047",
+       "name": "Budgetree Smoothie (large)",
+       "weight": 0.637,
+       "text": 0.722,
+       "basket": 0.0,
+       "attribute": 0.5,
+       "elasticity": -2.01
+      },
+      {
+       "neighbour": "SKU0370",
+       "name": "Everwell Orange Juice (large)",
+       "weight": 0.539,
+       "text": 0.876,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.6
+      },
+      {
+       "neighbour": "SKU0406",
+       "name": "DailyMart Orange Juice (single)",
+       "weight": 0.478,
+       "text": 0.777,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -2.48
+      },
+      {
+       "neighbour": "SKU0046",
+       "name": "BrightHome Orange Juice (single)",
+       "weight": 0.472,
+       "text": 0.766,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.02
+      }
+     ]
+    },
+    {
+     "key": "control",
+     "title": "Control function",
+     "summary": "not applicable, no observed prices",
+     "metrics": {
+      "First-stage residuals": "none"
+     },
+     "note": "The correction is learned on warm SKUs; its coefficient \u03b4 is shared by all."
+    },
+    {
+     "key": "elasticity",
+     "title": "Elasticity posterior",
+     "summary": "Graph-CAR -1.96, taxonomy -1.58, true -2.29",
+     "metrics": {
+      "Graph-CAR mean": "-1.96",
+      "Graph-CAR 90% HDI": "-2.63 to -1.30",
+      "Taxonomy mean": "-1.58",
+      "Taxonomy 90% HDI": "-2.60 to -0.61",
+      "True elasticity": "-2.29",
+      "Graph-CAR abs. error": "0.33",
+      "Taxonomy abs. error": "0.71"
+     },
+     "note": "CAR conditional at posterior means: -1.63 + 0.98 \u00d7 (-1.96 \u2212 (-1.63)) = -1.96, sd 0.41."
+    },
+    {
+     "key": "forecast",
+     "title": "Holdout forecast (last 12 weeks)",
+     "summary": "WAPE 0.461, taxonomy 0.495",
+     "metrics": {
+      "Mean actual units": "49.3",
+      "Graph-CAR WAPE": "0.461",
+      "Graph-CAR RMSE": "32.69",
+      "Taxonomy WAPE": "0.495",
+      "Taxonomy RMSE": "36.67"
+     },
+     "note": "Store-week units. WAPE includes the simulator's noise, which no model can remove."
+    },
+    {
+     "key": "price",
+     "title": "Price optimisation",
+     "summary": "2.83 to 3.40 (+20%), true profit +6.5%",
+     "metrics": {
+      "Unit cost": "1.95",
+      "Current price": "2.83",
+      "Optimal price": "3.40",
+      "Price change": "+20.0%",
+      "Weekly units": "582 to 401",
+      "Profit lift, model belief": "+13.4%",
+      "Profit lift, true demand": "+6.5%",
+      "At guardrail": "yes"
+     },
+     "note": "At the guardrail, the price limit and not the model decides the price."
+    }
+   ]
+  },
+  {
+   "label": "Cold-start example 2",
+   "sku_id": "SKU0225",
+   "name": "Orchard Reserve Cola (regular)",
+   "department": "Beverages",
+   "is_cold": true,
+   "stages": [
+    {
+     "key": "data",
+     "title": "Data",
+     "summary": "no sales history, description and attributes only",
+     "metrics": {
+      "Training rows": "0",
+      "Holdout rows": "240",
+      "List price": "5.17"
+     },
+     "note": "Orchard Reserve cola, regular pack. Warehouse size savings. On-The-Go."
+    },
+    {
+     "key": "graph",
+     "title": "Similarity graph",
+     "summary": "29 neighbours, degree 10.65",
+     "metrics": {
+      "Neighbours": "29",
+      "Weighted degree": "10.65",
+      "Weight in own department": "41%",
+      "Weight on same hidden archetype": "24%"
+     },
+     "note": "The archetype is hidden from the models; it is shown to judge the graph. A random neighbour would share it about 13% of the time.",
+     "table": [
+      {
+       "neighbour": "SKU0381",
+       "name": "Orchard Reserve Crackers (regular) #381",
+       "weight": 0.789,
+       "text": 0.813,
+       "basket": 0.0,
+       "attribute": 0.75,
+       "elasticity": -1.85
+      },
+      {
+       "neighbour": "SKU0189",
+       "name": "Budgetree Cola (single) #189",
+       "weight": 0.484,
+       "text": 0.786,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -0.6
+      },
+      {
+       "neighbour": "SKU0081",
+       "name": "Harbor Cola (large)",
+       "weight": 0.445,
+       "text": 0.723,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -2.23
+      },
+      {
+       "neighbour": "SKU0369",
+       "name": "Northway Cola (regular)",
+       "weight": 0.438,
+       "text": 0.712,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.99
+      },
+      {
+       "neighbour": "SKU0153",
+       "name": "Budgetree Cola (single)",
+       "weight": 0.432,
+       "text": 0.702,
+       "basket": 0.0,
+       "attribute": 0.0,
+       "elasticity": -1.1
+      }
+     ]
+    },
+    {
+     "key": "control",
+     "title": "Control function",
+     "summary": "not applicable, no observed prices",
+     "metrics": {
+      "First-stage residuals": "none"
+     },
+     "note": "The correction is learned on warm SKUs; its coefficient \u03b4 is shared by all."
+    },
+    {
+     "key": "elasticity",
+     "title": "Elasticity posterior",
+     "summary": "Graph-CAR -1.48, taxonomy -1.55, true -1.00",
+     "metrics": {
+      "Graph-CAR mean": "-1.48",
+      "Graph-CAR 90% HDI": "-2.20 to -0.88",
+      "Taxonomy mean": "-1.55",
+      "Taxonomy 90% HDI": "-2.54 to -0.60",
+      "True elasticity": "-1.00",
+      "Graph-CAR abs. error": "0.48",
+      "Taxonomy abs. error": "0.55"
+     },
+     "note": "CAR conditional at posterior means: -1.63 + 0.98 \u00d7 (-1.48 \u2212 (-1.63)) = -1.49, sd 0.40."
+    },
+    {
+     "key": "forecast",
+     "title": "Holdout forecast (last 12 weeks)",
+     "summary": "WAPE 0.479, taxonomy 0.476",
+     "metrics": {
+      "Mean actual units": "26.3",
+      "Graph-CAR WAPE": "0.479",
+      "Graph-CAR RMSE": "17.26",
+      "Taxonomy WAPE": "0.476",
+      "Taxonomy RMSE": "17.32"
+     },
+     "note": "Store-week units. WAPE includes the simulator's noise, which no model can remove."
+    },
+    {
+     "key": "price",
+     "title": "Price optimisation",
+     "summary": "5.17 to 6.20 (+20%), true profit +26.8%",
+     "metrics": {
+      "Unit cost": "3.23",
+      "Current price": "5.17",
+      "Optimal price": "6.20",
+      "Price change": "+20.0%",
+      "Weekly units": "494 to 372",
+      "Profit lift, model belief": "+15.4%",
+      "Profit lift, true demand": "+26.8%",
+      "At guardrail": "yes"
+     },
+     "note": "At the guardrail, the price limit and not the model decides the price."
+    }
+   ]
+  }
+ ],
+ "overall": [
+  {
+   "Stage": "1 Data",
+   "Metric": "SKUs (cold-start)",
+   "Graph-CAR": "600 (60)",
+   "Taxonomy": "600 (60)"
+  },
+  {
+   "Stage": "2 Graph",
+   "Metric": "Edges / density",
+   "Graph-CAR": "13,142 / 9.0%",
+   "Taxonomy": "not used"
+  },
+  {
+   "Stage": "2 Graph",
+   "Metric": "Mean weighted degree",
+   "Graph-CAR": "7.68",
+   "Taxonomy": "not used"
+  },
+  {
+   "Stage": "3 Control function",
+   "Metric": "Instrument F statistic",
+   "Graph-CAR": "313,147",
+   "Taxonomy": "313,147"
+  },
+  {
+   "Stage": "3 Control function",
+   "Metric": "Pooled elasticity: OLS / corrected / true",
+   "Graph-CAR": "-0.42 / -1.63 / -1.63",
+   "Taxonomy": "-0.42 / -1.63 / -1.63"
+  },
+  {
+   "Stage": "4 Training",
+   "Metric": "Max R-hat",
+   "Graph-CAR": "1.007",
+   "Taxonomy": "1.006"
+  },
+  {
+   "Stage": "4 Training",
+   "Metric": "Min bulk ESS",
+   "Graph-CAR": "1793",
+   "Taxonomy": "612"
+  },
+  {
+   "Stage": "4 Training",
+   "Metric": "Divergences",
+   "Graph-CAR": "0",
+   "Taxonomy": "0"
+  },
+  {
+   "Stage": "4 Training",
+   "Metric": "GPU seconds",
+   "Graph-CAR": "324",
+   "Taxonomy": "335"
+  },
+  {
+   "Stage": "5 Elasticity",
+   "Metric": "Warm MAE",
+   "Graph-CAR": "0.083",
+   "Taxonomy": "0.085"
+  },
+  {
+   "Stage": "5 Elasticity",
+   "Metric": "Cold-start MAE",
+   "Graph-CAR": "0.383",
+   "Taxonomy": "0.566"
+  },
+  {
+   "Stage": "5 Elasticity",
+   "Metric": "Cold-start RMSE",
+   "Graph-CAR": "0.458",
+   "Taxonomy": "0.644"
+  },
+  {
+   "Stage": "5 Elasticity",
+   "Metric": "Warm 90% coverage",
+   "Graph-CAR": "89.6%",
+   "Taxonomy": "89.4%"
+  },
+  {
+   "Stage": "5 Elasticity",
+   "Metric": "Cold-start 90% coverage",
+   "Graph-CAR": "85.0%",
+   "Taxonomy": "88.3%"
+  },
+  {
+   "Stage": "6 Forecast",
+   "Metric": "Warm holdout WAPE",
+   "Graph-CAR": "0.450",
+   "Taxonomy": "0.450"
+  },
+  {
+   "Stage": "6 Forecast",
+   "Metric": "Warm holdout RMSE",
+   "Graph-CAR": "20.27",
+   "Taxonomy": "20.27"
+  },
+  {
+   "Stage": "6 Forecast",
+   "Metric": "Cold-start WAPE",
+   "Graph-CAR": "0.517",
+   "Taxonomy": "0.533"
+  },
+  {
+   "Stage": "7 Pricing",
+   "Metric": "Margin lift, model belief",
+   "Graph-CAR": "10.81%",
+   "Taxonomy": "11.04%"
+  },
+  {
+   "Stage": "7 Pricing",
+   "Metric": "Margin lift, true demand",
+   "Graph-CAR": "10.61%",
+   "Taxonomy": "10.50%"
+  },
+  {
+   "Stage": "7 Pricing",
+   "Metric": "Oracle margin lift",
+   "Graph-CAR": "10.86%",
+   "Taxonomy": "10.86%"
+  },
+  {
+   "Stage": "7 Pricing",
+   "Metric": "Prices at the guardrail",
+   "Graph-CAR": "411",
+   "Taxonomy": "423"
+  },
+  {
+   "Stage": "7 Pricing",
+   "Metric": "SKUs losing true profit",
+   "Graph-CAR": "43",
+   "Taxonomy": "45"
+  },
+  {
+   "Stage": "7 Pricing",
+   "Metric": "Infeasible SKUs",
+   "Graph-CAR": "0",
+   "Taxonomy": "0"
+  },
+  {
+   "Stage": "8 Sanity check",
+   "Metric": "Cold-start MAE when elasticity follows the taxonomy",
+   "Graph-CAR": "0.328",
+   "Taxonomy": "0.151"
+  }
+ ]
+}

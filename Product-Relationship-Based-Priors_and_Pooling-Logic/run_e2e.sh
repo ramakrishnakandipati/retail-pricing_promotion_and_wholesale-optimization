@@ -39,6 +39,7 @@ for module in data.synthetic_retail_gen graph.similarity_graph models.endogeneit
               models.taxonomy_baseline models.graph_car_model evaluation.evaluator; do
   GRAPHCAR_SCENARIO=taxonomy python -m "src.$module"
 done
+step 7 "end-to-end flows + README"; python -m src.flow --update-readme
 step 8 "pytest";                    python -m pytest -q tests/test_pipeline.py -p no:cacheprovider
 
 step 9 "API + UI + Playwright"

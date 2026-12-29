@@ -123,6 +123,25 @@ def test_optimizer_respects_constraints_and_finds_analytic_optimum():
     assert res["profit_star"][0] >= res["profit_current"][0]
 
 
+# ---- end-to-end flow ------------------------------------------------------------------------
+@needs_artifacts
+def test_flow_examples_cover_every_stage_and_agree_with_saved_metrics():
+    from src.flow import FlowBuilder, overall_metrics
+    from src.serving import PricingEngine
+
+    builder = FlowBuilder(PricingEngine(CFG))
+    examples = builder.example_ids()
+    assert [label.split()[0] for label, _ in examples] == ["Warm", "Warm", "Cold-start", "Cold-start"]
+    saved = json.loads((out_dir(CFG, "metrics") / "optimization_results.json").read_text())["results"]["graph_car"]
+    optimum = {r["sku_id"]: r["optimal_price"] for r in saved}
+    for label, sku in examples:
+        flow = builder.build(sku, label)
+        assert [s["key"] for s in flow["stages"]] == ["data", "graph", "control", "elasticity", "forecast", "price"]
+        assert flow["is_cold"] == label.startswith("Cold")
+        assert float(flow["stages"][-1]["metrics"]["Optimal price"]) == pytest.approx(optimum[sku], abs=0.011)
+    assert {r["Stage"][0] for r in overall_metrics(CFG)} >= set("1234567")
+
+
 # ---- API ------------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def client():

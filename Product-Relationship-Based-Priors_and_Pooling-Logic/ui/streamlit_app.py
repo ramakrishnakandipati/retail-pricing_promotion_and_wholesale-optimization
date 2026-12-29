@@ -1,4 +1,4 @@
-"""5-tab Retail Pricing & Graph Workbench (reads artifacts from outputs/)."""
+"""6-tab Retail Pricing & Graph Workbench (reads artifacts from outputs/)."""
 from __future__ import annotations
 
 import json
@@ -14,6 +14,7 @@ import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from src.evaluation.evaluator import hdi  # noqa: E402
+from src.flow import FlowBuilder, overall_metrics  # noqa: E402
 from src.serving import MODELS, PricingEngine  # noqa: E402
 from src.utils.config import load_config, out_dir  # noqa: E402
 
@@ -281,8 +282,96 @@ def optimizer():
             chart(fig)
 
 
+@st.cache_resource
+def flow_builder() -> FlowBuilder:
+    return FlowBuilder(engine())
+
+
+@st.cache_data(show_spinner=False)
+def flow_for(sku_id: str) -> dict:
+    return flow_builder().build(sku_id)
+
+
+STAGE_MATH = {
+    "data": (r"\log(Q_{ist}+1),\ \log P_{ist},\ X_{ist}",
+             "- $Q$: units, $P$: price, $X$: controls, for SKU $i$, store $s$, week $t$"),
+    "graph": (r"W_{ij}=\sum_{m\in\mathcal M_i}\tilde\alpha_mW^{(m)}_{ij},\quad d_i=\sum_jW_{ij}",
+              "- $W^{(m)}$: text, basket, attribute similarity\n- $\\tilde\\alpha_m$: re-normalised weight\n"
+              "- $d_i$: weighted degree"),
+    "control": (r"\hat v_{ist}=\log P_{ist}-\widehat{\log P}_{ist}(Z_{ist},X_{ist})",
+                "- $Z$: cost, lagged price, freight\n- $\\hat v$: the part of price that follows the demand shock"),
+    "elasticity": (r"\beta_u\sim\mathcal N\Big(\mu_0+\rho\sum_j\tilde W_{uj}(\beta_j-\mu_0),\ \tau^2/d_u\Big)",
+                   "- $\\mu_0$: mean elasticity, $\\rho$: pooling, $\\tau$: dispersion\n"
+                   "- $\\tilde W_{uj}$: normalised weight, $d_u$: degree"),
+    "forecast": (r"\text{WAPE}=\sum|Q-\hat Q|/\sum Q,\quad\text{RMSE}=\sqrt{\tfrac1n\sum(Q-\hat Q)^2}",
+                 "- $Q$: actual units, $\\hat Q$: posterior-mean prediction, $n$: store-weeks"),
+    "price": (r"P^*=\arg\max_P\ \tfrac1S\sum_s(P-c)\,\mathbb E[Q(P)\mid\theta^{(s)}]\ \ \text{s.t.}\ "
+              r"\tfrac{P-c}{P}\ge m^{min}",
+              "- $c$: unit cost, $m^{min}$: margin floor, $S$: posterior draws"),
+}
+
+
+def show_flow(flow: dict):
+    kind = "cold-start" if flow["is_cold"] else "warm"
+    st.markdown(f"#### {flow['sku_id']} · {flow['name']} · {flow['department']} · {kind}")
+    steps = "; ".join(
+        f'n{n} [label="{n + 1}. {s["title"]}\\n{s["summary"]}"]' for n, s in enumerate(flow["stages"]))
+    links = " -> ".join(f"n{n}" for n in range(len(flow["stages"])))
+    st.graphviz_chart("digraph { rankdir=TB; nodesep=0.2; ranksep=0.25; node [shape=box, style=rounded, "
+                      f"fontname=Helvetica, fontsize=11, width=5.5]; {steps}; {links} }}", width="content")
+    for n, stage in enumerate(flow["stages"], 1):
+        with st.container(border=True):
+            st.markdown(f"**Stage {n}: {stage['title']}**")
+            left, right = st.columns([3, 2])
+            with left:
+                st.dataframe(pd.DataFrame({"Metric": list(stage["metrics"]),
+                                           "Value": list(stage["metrics"].values())}),
+                             hide_index=True, width="stretch")
+                st.caption(stage["note"])
+                if stage.get("table"):
+                    st.dataframe(pd.DataFrame(stage["table"]), hide_index=True, width="stretch")
+                if stage.get("curves"):
+                    c = stage["curves"]
+                    fig = go.Figure(go.Scatter(x=c["price"], y=c["profit_mean"], line={"color": BLUE}))
+                    fig.add_vline(x=float(stage["metrics"]["Current price"]),
+                                  line={"color": MUTED, "dash": "dash"}, annotation_text="current")
+                    fig.add_vline(x=float(stage["metrics"]["Optimal price"]), line={"color": ORANGE},
+                                  annotation_text="P*", annotation_position="bottom right")
+                    fig.update_layout(xaxis_title="price", yaxis_title="expected weekly profit")
+                    chart(fig, 280)
+            with right:
+                formula, params = STAGE_MATH[stage["key"]]
+                st.latex(formula)
+                st.markdown(params)
+
+
+def end_to_end():
+    st.markdown("How individual SKUs travel through the pipeline, with the metrics produced at every stage, "
+                "followed by the totals for the whole catalogue.")
+    examples = flow_builder().example_ids()
+    views = st.tabs(["Overall metrics"] + [label for label, _ in examples] + ["Any SKU"])
+    with views[0]:
+        st.subheader("Overall metrics by stage")
+        frame = pd.DataFrame(overall_metrics(CFG))
+        st.dataframe(frame, hide_index=True, width="stretch", height="content")
+        st.subheader("The four examples side by side")
+        side = {}
+        for label, sku in examples:
+            flow = flow_for(sku)
+            side[f"{label} ({sku})"] = {s["title"]: s["summary"] for s in flow["stages"]}
+        st.table(pd.DataFrame(side))
+        st.caption("Warm examples sit at the 10th and 90th percentile of estimated elasticity, cold-start "
+                   "examples at the 25th and 75th.")
+    for view, (_, sku) in zip(views[1:-1], examples):
+        with view:
+            show_flow(flow_for(sku))
+    with views[-1]:
+        sku = st.selectbox("SKU", E.skus.sku_id, format_func=LABEL.get, key="flow_sku")
+        show_flow(flow_for(sku))
+
+
 st.title("Graph-CAR Retail Pricing Workbench")
-TABS = ["Overview", "Graph Explorer", "Elasticity Diagnostics", "Cold-Start Simulator", "Price Optimizer"]
-for tab, render in zip(st.tabs(TABS), (overview, graph_explorer, diagnostics, simulator, optimizer)):
+TABS = ["Overview", "Graph Explorer", "Elasticity Diagnostics", "Cold-Start Simulator", "Price Optimizer", "End-to-End Flow"]
+for tab, render in zip(st.tabs(TABS), (overview, graph_explorer, diagnostics, simulator, optimizer, end_to_end)):
     with tab:
         render()
