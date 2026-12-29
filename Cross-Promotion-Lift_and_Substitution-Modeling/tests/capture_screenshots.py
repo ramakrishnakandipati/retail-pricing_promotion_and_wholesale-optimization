@@ -94,6 +94,7 @@ def capture_flow(page, label: str, slug: str) -> None:
     page.set_viewport_size({"width": 1600, "height": 12000})
     page.wait_for_timeout(3000)
     inner.screenshot(path=str(SHOTS / f"flow_{slug}.png"))
+    inner.locator('[data-testid="stPlotlyChart"]').first.screenshot(path=str(SHOTS / f"flow_{slug}_chart.png"))
     print(f"saved flow_{slug}.png")
 
 

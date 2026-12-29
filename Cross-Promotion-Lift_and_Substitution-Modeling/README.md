@@ -835,6 +835,7 @@ flowchart TD
 ```text
 configs/  src/ (data_generator, graph_builder, models/, optimizer, serving, evaluate, visualize, flow, summary)
 api/      ui/   tests/   docs/   outputs/   run_e2e.sh
+presentation/  slide deck and its build script (python presentation/build_deck.py)
 ```
 
 ## Screenshots

@@ -1,0 +1,113 @@
+{
+  "campaigns": 240,
+  "truly_profitable": 46,
+  "best_possible_profit": 1312.8322004133013,
+  "decision": {
+    "bayesian": {
+      "profit_mae": 25.883920318117195,
+      "profit_correlation": 0.9778725479106348,
+      "sign_agreement": 0.9375,
+      "approved": 28,
+      "approved_profitable": 24,
+      "approved_loss": 4,
+      "missed_profitable": 22,
+      "true_profit_of_approved": 725.4431334123194
+    },
+    "bayesian_point": {
+      "profit_mae": 25.883920318117195,
+      "profit_correlation": 0.9778725479106348,
+      "sign_agreement": 0.9375,
+      "approved": 47,
+      "approved_profitable": 39,
+      "approved_loss": 8,
+      "missed_profitable": 7,
+      "true_profit_of_approved": 1013.2155575708
+    },
+    "ridge": {
+      "profit_mae": 40.46155695027634,
+      "profit_correlation": 0.930357281053343,
+      "sign_agreement": 0.8875,
+      "approved": 53,
+      "approved_profitable": 36,
+      "approved_loss": 17,
+      "missed_profitable": 10,
+      "true_profit_of_approved": 430.02301525800794
+    },
+    "poisson": {
+      "profit_mae": 68.7529618421263,
+      "profit_correlation": 0.8738725145132041,
+      "sign_agreement": 0.8166666666666667,
+      "approved": 4,
+      "approved_profitable": 3,
+      "approved_loss": 1,
+      "missed_profitable": 43,
+      "true_profit_of_approved": -40.41955247003813
+    }
+  },
+  "flows": [
+    {
+      "label": "Approve 1",
+      "title": "Green Valley Pretzels at 40% off",
+      "truth": 112.27464077037224,
+      "bayesian": 162.6866113964633,
+      "ridge": 183.02343438996832,
+      "poisson": -34.14619199262961
+    },
+    {
+      "label": "Approve 2",
+      "title": "Harbor Lane Pretzels at 40% off",
+      "truth": 71.71017555523106,
+      "bayesian": 92.62061782206429,
+      "ridge": 113.00082932083387,
+      "poisson": -61.7070462473348
+    },
+    {
+      "label": "Cannibal 1",
+      "title": "Harbor Lane Soda at 10% off",
+      "truth": -155.6496576862867,
+      "bayesian": -168.35802540797135,
+      "ridge": -170.18563133893986,
+      "poisson": -65.06614282432747
+    },
+    {
+      "label": "Cannibal 2",
+      "title": "Blue Mesa Domestic Lager at 10% off",
+      "truth": -113.29236592788706,
+      "bayesian": -130.55300669924696,
+      "ridge": -141.4203134058498,
+      "poisson": -80.5507831486484
+    },
+    {
+      "label": "Subsidy 1",
+      "title": "Red Fox Domestic Lager at 10% off",
+      "truth": -115.09415734472768,
+      "bayesian": -111.69132328579255,
+      "ridge": -104.41364835062814,
+      "poisson": -85.69337161034127
+    },
+    {
+      "label": "Subsidy 2",
+      "title": "Casa Verde Avocados at 10% off",
+      "truth": -29.123119805088173,
+      "bayesian": -39.31805128720634,
+      "ridge": -52.91471449204619,
+      "poisson": -41.838228829423315
+    },
+    {
+      "label": "Multi 1",
+      "title": "Harbor Lane Soda at 25% off + Northpeak Soda at 25% off",
+      "truth": -739.6343446956917,
+      "bayesian": -698.1341606675715,
+      "ridge": -702.7494541724209,
+      "poisson": -304.9922160773258
+    },
+    {
+      "label": "Multi 2",
+      "title": "Green Valley Pretzels at 25% off + Red Fox Domestic Lager at 25% off",
+      "truth": -280.9935475612678,
+      "bayesian": -242.72789840387478,
+      "ridge": -220.36563059054242,
+      "poisson": -246.6724155861466
+    }
+  ]
+}

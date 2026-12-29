@@ -17,7 +17,7 @@ EXPECTED = {
                     "tab4_calendar_optimizer.png", "tab5_model_theory.png", "tab6_end_to_end_flow.png", "swagger_apidocs.png"]
     + [f"flow_{kind}_{n}.png" for kind in ("approve", "cannibal", "subsidy", "multi") for n in (1, 2)],
     "metrics": ["graph_vif_diagnostics.json", "convergence.json", "evaluation_report.json", "evaluation_report.md",
-                "promotion_roi.csv", "flow_examples.json"],
+                "promotion_roi.csv", "flow_examples.json", "model_comparison.json"],
     "logs": ["gpu_runtime.log", "pipeline_run.log", "api.log"],
 }
 
