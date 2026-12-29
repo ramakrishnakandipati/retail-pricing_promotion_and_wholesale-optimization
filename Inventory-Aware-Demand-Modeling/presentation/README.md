@@ -9,11 +9,10 @@
 
 ## Rebuild
 
-`run_e2e.sh` empties `outputs/`, so run all three in this order:
+`run_e2e.sh` regenerates `outputs/`, including `model_comparison.json`, so build the deck after it:
 
 ```bash
 bash run_e2e.sh
-.venv/Scripts/python.exe presentation/collect_metrics.py   # .venv/bin/python on Linux
 python presentation/build_deck.py
 ```
 

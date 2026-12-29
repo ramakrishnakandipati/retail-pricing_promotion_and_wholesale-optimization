@@ -22,6 +22,71 @@ def cell(text: str) -> str:
     return text.replace("$", "<span>$</span>").replace("|", "/")
 
 
+def comparison_section(summary, compare, flows) -> str:
+    """Every model at every stage, then every model on every example flow."""
+    keys = list(LABELS)
+    scores = summary["regimes"][summary["primary_regime"]]["models"]
+    stages = compare["stages"]
+    header = ["| " + " | ".join(["{}"] + [LABELS[k] for k in keys]) + " |", "|---" * (len(keys) + 1) + "|"]
+
+    def table(first, rows):
+        return [header[0].format(first), header[1]] + [
+            "| " + " | ".join([name] + [cell(fmt(k)) for k in keys]) + " |" for name, fmt in rows]
+
+    lines = [f"#### Scorecard by stage ({summary['primary_regime']}% censored regime)", ""]
+    lines += table("Stage and metric", [
+        ("2. Elasticity MAPE", lambda k: f"{scores[k]['elasticity_mape']:.1f}%"),
+        ("2. Stockout-day demand WAPE", lambda k: f"{scores[k]['oos_wape']:.1f}%"),
+        ("2. Stockout-day demand bias", lambda k: f"{scores[k]['oos_bias_pct']:+.1f}%"),
+        ("2. All-day demand WAPE", lambda k: f"{scores[k]['all_wape']:.1f}%"),
+        ("3. Horizon forecast error", lambda k: f"{stages[k]['horizon_wape']:.1f}%"),
+        ("3. Horizon forecast bias", lambda k: f"{stages[k]['horizon_bias']:+.1f}%"),
+        ("4. Unconstrained / scarce / rationed", lambda k: " / ".join(
+            f"{stages[k]['share_' + s]:.0f}" for s in ("unconstrained", "scarce", "rationed")) + "%"),
+        ("4. Mean shadow price (scarce)", lambda k: f"${stages[k]['mean_shadow_price']:.2f}"),
+        ("5. Price / reference price", lambda k: f"{stages[k]['price_ratio']:.2f}"),
+        ("6. Gross margin per SKU", lambda k: f"${scores[k]['gross_margin']:,.1f}"),
+        ("6. Margin lift vs naive", lambda k: f"{scores[k]['margin_lift_pct']:+.1f}%"),
+        ("6. Stockout days", lambda k: f"{scores[k]['stockout_rate']:.1f}%"),
+        ("6. Stock sold", lambda k: f"{scores[k]['sell_through']:.0f}%"),
+    ])
+    lines += ["", "#### Every model on every example flow"]
+    for title, key, fmt in [
+        ("Realized gross margin", "gross_margin", "${:,.0f}"),
+        ("Price chosen", "price", "${:.2f}"),
+        ("Elasticity used", "elasticity", "{:.2f}"),
+        ("Horizon demand forecast at reference price (units)", "horizon_demand", "{:,.0f}"),
+    ]:
+        rows = []
+        for f in flows["flows"]:
+            models = compare["flows"][f["key"]]["models"]
+            rows.append((f"{f['scenario']} {f['number']} ({f['sku_id']})",
+                         lambda k, m=models, key=key, fmt=fmt: fmt.format(m[k][key])))
+        lines += ["", f"**{title}**", ""] + table("Flow (SKU)", rows)
+    return "\n".join(lines)
+
+
+def flow_story(f) -> list:
+    """A diagram of the six stage results and one plain-language reading of them."""
+    out = f["series"]["outcomes"]
+    ours, blind = out["censored"], out["blind"]
+    lines = ["```mermaid", "flowchart LR"]
+    nodes = [f'    N{i}["{i}. {s["name"]}<br/>{s["headline"]}"]' for i, s in enumerate(f["stages"], start=1)]
+    lines += nodes + ["    N1 --> N2 --> N3 --> N4 --> N5 --> N6", "```", ""]
+    if f["status"] == "unconstrained":
+        text = (f"Stock covers demand, so the shadow price is zero and the price is the ordinary "
+                f"margin-maximizing price of ${ours['price']:.2f}. Ignoring stock gives the same result.")
+    elif f["status"] == "scarce":
+        text = (f"At the stock-blind price of ${blind['price']:.2f} the shelf would empty early. The shadow price "
+                f"raises it to ${ours['price']:.2f}, and realized margin goes from ${blind['gross_margin']:,.0f} "
+                f"to ${ours['gross_margin']:,.0f}.")
+    else:
+        text = (f"Even the ceiling price leaves unmet demand, so the price goes to the ceiling of "
+                f"${ours['price']:.2f}. Ignoring stock would charge ${blind['price']:.2f} and earn "
+                f"${blind['gross_margin']:,.0f} instead of ${ours['gross_margin']:,.0f}.")
+    return lines + [cell(text), ""]
+
+
 def flow_section(data, shots) -> str:
     lines = [
         f"All numbers below come from `outputs/metrics/flow_examples.json` ({data['regime']}% censored regime, "
@@ -47,8 +112,8 @@ def flow_section(data, shots) -> str:
         name = f"flow_{f['key']}.png"
         if not (shots / name).exists():
             raise SystemExit(f"missing screenshot: {name}")
-        lines += ["", f"### {f['title']}, example {f['number']}: {f['sku_id']}", "",
-                  "| Stage | Metric | Value |", "|---|---|---|"]
+        lines += ["", f"### {f['title']}, example {f['number']}: {f['sku_id']}", ""] + flow_story(f)
+        lines += ["| Stage | Metric | Value |", "|---|---|---|"]
         for number, stage in enumerate(f["stages"], start=1):
             lines += [f"| {number}. {stage['name']} | {cell(m)} | {cell(v)} |" for m, v in stage["metrics"]]
         lines += ["", f"![{f['scenario']} {f['number']} flow](outputs/screenshots/{name})"]
@@ -89,6 +154,8 @@ def main() -> None:
     text = replace_block(text, "screenshots", gallery)
     flows = json.loads((output_dir(cfg, "metrics") / "flow_examples.json").read_text(encoding="utf-8"))
     text = replace_block(text, "flows", flow_section(flows, shots))
+    compare = json.loads((output_dir(cfg, "metrics") / "model_comparison.json").read_text(encoding="utf-8"))
+    text = replace_block(text, "comparison", comparison_section(summary, compare, flows))
     readme.write_bytes(text.encode("utf-8"))
     print("README.md updated")
 

@@ -7,6 +7,20 @@ observations, recovers latent demand, and prices limited inventory with an expli
 
 Everything runs on synthetic data with known ground truth, on an NVIDIA GPU when one is present and on CPU otherwise.
 
+## Contents
+
+* [Quick start](#quick-start)
+* [Architecture](#architecture)
+* [Flow, stage by stage](#flow-stage-by-stage)
+* [Mathematical formulation](#mathematical-formulation)
+* [Evaluation design](#evaluation-design)
+* [Results](#results)
+* [Model comparison](#model-comparison)
+* [End-to-end flows](#end-to-end-flows)
+* [API](#api) · [Screenshots](#screenshots) · [Limitations](#limitations)
+
+A slide version of this material is in [`presentation/`](presentation/README.md).
+
 ## Quick start
 
 ```bash
@@ -21,6 +35,8 @@ Individual pieces:
 ```bash
 python -m src.pipeline.train_and_evaluate    # data, training, optimization, plots, metrics
 python -m src.pipeline.flow                  # end-to-end flow examples and stage metrics
+python presentation/collect_metrics.py       # every model at every stage
+python -m src.pipeline.update_readme         # refresh the measured sections of this file
 python -m api.app                            # http://127.0.0.1:5000/apidocs/
 streamlit run ui/streamlit_app.py            # http://127.0.0.1:8501
 python -m pytest -q tests
@@ -28,17 +44,110 @@ python -m pytest -q tests
 
 ## Architecture
 
+The system has an **offline path** that learns from history and writes artifacts, and an **online path** that
+reads those artifacts to answer pricing requests. They share the model and optimizer code, so a price served by
+the API is computed the same way as a price scored in the benchmark.
+
+### System view
+
+```mermaid
+flowchart TB
+    CFG[configs/config.yaml]
+    subgraph OFFLINE["Offline path: train and evaluate"]
+        SIM[src/data<br/>simulator and features]
+        MOD[src/models<br/>censored models and baselines]
+        OPT[src/optimization<br/>shadow-price solver]
+        EVAL[src/evaluation<br/>metrics and figures]
+        PIPE[src/pipeline<br/>train_and_evaluate, flow]
+    end
+    subgraph STORE["outputs/"]
+        ART[(models and serving.json)]
+        DATA[(history.csv.gz)]
+        MET[(metrics)]
+        FIG[(plots and screenshots)]
+    end
+    subgraph ONLINE["Online path: serve"]
+        INF[src/pipeline/inference.py<br/>InferenceService]
+        API[api/app.py<br/>Flask and Swagger]
+        UI[ui/streamlit_app.py<br/>six tabs]
+    end
+    CFG --> PIPE
+    CFG --> INF
+    SIM --> PIPE
+    MOD --> PIPE
+    OPT --> PIPE
+    EVAL --> PIPE
+    PIPE --> ART
+    PIPE --> DATA
+    PIPE --> MET
+    PIPE --> FIG
+    ART --> INF
+    OPT --> INF
+    INF --> API
+    API --> UI
+    DATA --> UI
+    MET --> UI
+    FIG --> UI
+```
+
+| Layer | What it does | Why it is separate |
+|---|---|---|
+| Data | Simulates demand, promotions and replenishment; builds features | Ground truth stays here and is used only to score |
+| Models | Fits demand as a function of price and calendar | Models can be swapped without touching pricing |
+| Optimization | Turns a demand curve, a stock level and a cost into prices | The same solver serves every model |
+| Evaluation | Scores forecasts and replays prices against true demand | Policies are compared on identical random draws |
+| Serving | Loads checkpoints once and answers requests | No training happens at request time |
+| Interface | REST API and workbench | The UI calls the API, and runs the same app in-process if it is down |
+
+### Offline path, in steps
+
 ```mermaid
 flowchart LR
-    S[Simulator<br/>NegBin demand, promos, replenishment] --> F[Feature engineering]
-    F --> C[Censored Poisson and NegBin<br/>PyTorch]
-    F --> B[XGBoost Naive and Drop-OOS<br/>plus uncensored Poisson]
-    C --> P[Lagrangian pricer<br/>batched bisection]
-    B --> P
-    P --> E[Evaluation in the true simulator]
-    E --> O[(outputs/)]
-    O --> A[Flask API] --> U[Streamlit UI]
+    A[1. Build the world<br/>true demand] --> B[2. Simulate stock<br/>10, 25, 40% censored]
+    B --> C[3. Build features<br/>split by time]
+    C --> D[4. Train five models<br/>per regime]
+    D --> E[5. Price the same<br/>problems]
+    E --> F[6. Replay on true demand]
+    F --> G[7. Save artifacts<br/>and plots]
 ```
+
+1. **Build the world.** Each SKU gets a true elasticity and baseline. Demand is drawn once and shared by all regimes.
+2. **Simulate stock.** Weekly order-up-to replenishment is calibrated by bisection until the target share of SKU-days is censored.
+3. **Build features.** Price, promotion and calendar covariates for all models; lagged sales and rolling stockout rate for XGBoost, frozen at the last training day so nothing leaks.
+4. **Train.** Naive XGBoost, Drop-OOS XGBoost, uncensored Poisson, censored Poisson and censored NegBin.
+5. **Price.** Every model prices every SKU for 14 days at three stock levels.
+6. **Replay.** Each price schedule is run against true demand with common random numbers. An oracle gives the ceiling.
+7. **Save.** Models from the 25% regime go to serving; metrics, figures and history are written for the UI.
+
+After training, `flow.py` builds the six example decisions and `presentation/collect_metrics.py` scores every model at
+every stage. `run_e2e.sh` then starts the API and UI, runs the tests, captures screenshots and regenerates the
+measured sections of this file.
+
+### Online path: one pricing request
+
+```mermaid
+sequenceDiagram
+    participant C as Client or UI
+    participant A as Flask API
+    participant S as InferenceService
+    participant O as Pricing solver
+    C->>A: POST /api/v1/optimize-price
+    A->>A: validate fields
+    alt invalid request or unknown SKU
+        A-->>C: 400 or 404 with reasons
+    else valid
+        A->>S: sku_id, inventory, horizon, cost, bounds
+        S->>S: build covariates and demand curve
+        S->>O: solve with shadow price
+        O-->>S: prices, lambda, status
+        S->>O: solve with lambda fixed at 0
+        O-->>S: stock-blind prices
+        S-->>A: both schedules and margin lift
+        A-->>C: JSON response, request logged
+    end
+```
+
+### Repository layout
 
 ```text
 configs/config.yaml        all hyperparameters, regimes, price bounds, paths
@@ -50,8 +159,129 @@ src/pipeline/              training pipeline, end-to-end flows, online inference
 api/app.py                 REST API with Swagger docs
 ui/streamlit_app.py        six-tab workbench
 tests/                     pytest suite and Playwright screenshot capture
+presentation/              slide deck, its build script and the per-stage model scoring
 outputs/                   models, plots, feature_visualizations, screenshots, metrics, logs
 ```
+
+## Flow, stage by stage
+
+Every pricing decision passes through six stages. Stages 1 and 2 run at training time, stages 3 to 5 run for each
+decision, and stage 6 is possible only because the simulator knows true demand.
+
+```mermaid
+flowchart LR
+    S1[1. Sales and stock history] --> S2[2. Demand recovery] --> S3[3. Horizon forecast]
+    S3 --> S4[4. Shadow price] --> S5[5. Price decision] --> S6[6. Ground-truth check]
+```
+
+### Stage 1: sales and stock history
+
+```mermaid
+flowchart LR
+    P[Price and promotion] --> R[Daily record per SKU]
+    I[Stock at start and end of day] --> R
+    Y[Units sold] --> R
+    R --> Q{Stock ran out?}
+    Q -- no --> E[Exact observation<br/>demand = sales]
+    Q -- yes --> C[Censored observation<br/>demand is at least sales]
+```
+
+1. Collect price, promotion, display, feature, stock and units sold for each SKU and day.
+2. Flag a day as censored when it ends with no stock, or sales reach the opening stock.
+3. Keep censored days. They are concentrated on deep promotions, which is where price response shows.
+
+**Output:** a training table with a censoring flag.
+
+### Stage 2: demand recovery
+
+```mermaid
+flowchart LR
+    T[Training table] --> M[Demand mean<br/>from price, covariates, SKU]
+    M --> Q{Censored?}
+    Q -- no --> PMF[Likelihood: P of D = y]
+    Q -- yes --> SF[Likelihood: P of D at least y]
+    PMF --> L[Sum plus shrinkage penalty]
+    SF --> L
+    L --> A[Adam with early stopping]
+    A -->|next batch| M
+    A --> OUT[Elasticity, baseline,<br/>covariate effects, dispersion]
+```
+
+1. Predict expected demand from price, covariates and SKU effects. Elasticity is negative by construction.
+2. Score in-stock days with the probability of exactly that many units.
+3. Score censored days with the probability of **at least** that many units.
+4. Shrink SKU effects toward their average, so sparse SKUs do not get extreme estimates.
+5. Stop when validation likelihood no longer improves.
+
+**Output:** one checkpoint per model and an elasticity per SKU.
+
+### Stage 3: horizon forecast
+
+```mermaid
+flowchart LR
+    CK[Checkpoint] --> D[Demand for each day<br/>at any price]
+    CAL[Calendar and promotion plan] --> D
+    D --> SUM[Sum over the horizon]
+    SUM --> CURVE[Demand curve D of p]
+```
+
+1. Build one covariate row per day of the selling horizon.
+2. Evaluate expected demand at the candidate price. The structural model has a formula; XGBoost is tabulated on a price grid.
+3. Add up the days to get the demand that the stock must cover.
+
+**Output:** expected horizon demand as a function of price.
+
+### Stage 4: shadow price
+
+```mermaid
+flowchart TB
+    IN[Demand curve, stock, cost, price bounds] --> Q1{Demand at the<br/>stock-blind price<br/>above stock?}
+    Q1 -- no --> U[Unconstrained<br/>lambda = 0]
+    Q1 -- yes --> Q2{Demand at the<br/>highest price<br/>above stock?}
+    Q2 -- yes --> R[Rationed<br/>lambda = p max minus cost]
+    Q2 -- no --> B[Scarce<br/>bisect lambda until<br/>demand equals stock]
+```
+
+1. Price as if stock were unlimited. If demand fits in stock, nothing else is needed.
+2. Check the highest allowed price. If demand still exceeds stock, price cannot ration it.
+3. Otherwise bisect the shadow price until expected demand equals stock.
+
+**Output:** λ and a status for each SKU. All SKUs are solved in one batch.
+
+### Stage 5: price decision
+
+```mermaid
+flowchart LR
+    L[Shadow price] --> F[Effective cost<br/>c plus lambda]
+    F --> M[Markup on effective cost]
+    E[Elasticity] --> M
+    M --> CL[Clip to price bounds]
+    CL --> S[Price schedule]
+    S --> A[Allocate stock day by day]
+```
+
+1. Add the shadow price to unit cost.
+2. Apply the constant-elasticity markup, then clip to the price bounds.
+3. Serve expected demand day by day until stock is gone, which gives expected sales and margin.
+
+**Output:** a price schedule, expected sales and margin, plus the stock-blind schedule for comparison.
+
+### Stage 6: ground-truth check
+
+```mermaid
+flowchart LR
+    S[Chosen prices] --> D[True demand draws<br/>same for every policy]
+    D --> A[Serve from stock]
+    A --> M[Gross margin]
+    A --> O[Stockout days]
+    A --> T[Stock sold]
+```
+
+1. Draw true demand at the chosen prices, many times, reusing the same random numbers for every policy.
+2. Serve each draw from the available stock.
+3. Average margin, stockout days and share of stock sold.
+
+**Output:** the metrics used to compare models. With real data this stage would be a controlled store test.
 
 ## Mathematical formulation
 
@@ -215,6 +445,113 @@ Stockout days are selected for high demand, so even the oracle has a large WAPE 
 ![Censorship heatmap](outputs/feature_visualizations/stockout_censorship_heatmap.png)
 ![Demand drivers](outputs/feature_visualizations/feature_importance_and_drivers.png)
 
+## Model comparison
+
+Each model differs from the next in one respect, so the effect of each choice can be read on its own.
+
+```mermaid
+flowchart LR
+    N[Naive XGBoost<br/>raw sales] -->|delete stockout days| D[Drop-OOS XGBoost]
+    U[Uncensored Poisson<br/>raw sales] -->|censored likelihood| P[Censored Poisson]
+    P -->|allow over-dispersion| NB[Censored NegBin]
+    NB -.compare.-> O[Oracle<br/>true demand]
+```
+
+| Step | What changes | What the measurements show (25% regime) |
+|---|---|---|
+| Naive to Drop-OOS | Stockout rows are deleted | Elasticity error falls from 54.6% to 23.6% and margin rises 2.8%. Deleting rows removes high-demand days, so a sizeable bias remains. |
+| Uncensored to censored Poisson | Only the likelihood | Elasticity error falls from 61.6% to 6.0% and margin goes from 506.6 to 557.1. This is the cleanest measure of what censoring is worth. |
+| Censored Poisson to NegBin | Variance may exceed the mean | Stockout-day bias improves from -9.7% to -0.8% and elasticity error from 6.0% to 5.4%. Poisson earns slightly more margin (557.1 against 555.9). |
+| NegBin to oracle | True parameters | The remaining margin gap is 0.4 points of lift. |
+
+**Reading each model**
+
+* **Naive XGBoost** learns sales, not demand. Its elasticities sit near -1, so it sees little reason to cut price
+  and prices 26% above reference on average.
+* **Drop-OOS XGBoost** is the common patch. It helps, but it still rations 17% of decisions against the oracle's 15%
+  and forecasts with 9.5% horizon error.
+* **Uncensored Poisson** is the weakest on margin. Its elasticities are so low that it prices at the ceiling, never
+  finds a case where the shadow price can clear the stock, and under-forecasts the horizon by 15%.
+* **Censored Poisson and NegBin** forecast the horizon within 2.3% and choose status, shadow price and price level
+  close to the oracle.
+* **Oracle** still shows 33.8% stockout-day WAPE: that is random demand noise, the floor for any forecast.
+
+**Cautions when comparing**
+
+* The censored models share the simulator's functional form, which favours them.
+* XGBoost elasticity is nearly the same for every SKU, so part of its error is pooling rather than censoring.
+* The better models have **more** stockout days, because they sell more of the stock. Margin alone does not price
+  lost goodwill.
+* In the rationed flows every scarcity-aware model charges the ceiling, so those rows cannot separate them.
+
+### Measured tables
+
+<!-- comparison:start -->
+#### Scorecard by stage (25% censored regime)
+
+| Stage and metric | Naive XGBoost | Drop-OOS XGBoost | Uncensored Poisson | Censored Poisson | Censored NegBin | Oracle |
+|---|---|---|---|---|---|---|
+| 2. Elasticity MAPE | 54.6% | 23.6% | 61.6% | 6.0% | 5.4% | 0.0% |
+| 2. Stockout-day demand WAPE | 57.5% | 44.7% | 60.6% | 36.0% | 34.2% | 33.8% |
+| 2. Stockout-day demand bias | -47.3% | -23.4% | -54.0% | -9.7% | -0.8% | +0.0% |
+| 2. All-day demand WAPE | 48.3% | 41.8% | 49.6% | 37.2% | 37.0% | 36.9% |
+| 3. Horizon forecast error | 12.4% | 9.5% | 15.1% | 2.3% | 2.3% | 0.0% |
+| 3. Horizon forecast bias | -3.5% | +1.3% | -15.1% | -0.5% | -0.5% | +0.0% |
+| 4. Unconstrained / scarce / rationed | 56 / 14 / 30% | 43 / 40 / 17% | 67 / 0 / 33% | 40 / 44 / 16% | 35 / 50 / 15% | 36 / 49 / 15% |
+| 4. Mean shadow price (scarce) | <span>$</span>0.52 | <span>$</span>1.60 | <span>$</span>0.00 | <span>$</span>1.09 | <span>$</span>1.10 | <span>$</span>1.12 |
+| 5. Price / reference price | 1.26 | 1.17 | 1.35 | 1.16 | 1.14 | 1.15 |
+| 6. Gross margin per SKU | <span>$</span>522.9 | <span>$</span>537.4 | <span>$</span>506.6 | <span>$</span>557.1 | <span>$</span>555.9 | <span>$</span>558.1 |
+| 6. Margin lift vs naive | +0.0% | +2.8% | -3.1% | +6.5% | +6.3% | +6.7% |
+| 6. Stockout days | 3.3% | 4.5% | 3.0% | 6.1% | 6.6% | 6.2% |
+| 6. Stock sold | 69% | 79% | 59% | 84% | 85% | 84% |
+
+#### Every model on every example flow
+
+**Realized gross margin**
+
+| Flow (SKU) | Naive XGBoost | Drop-OOS XGBoost | Uncensored Poisson | Censored Poisson | Censored NegBin | Oracle |
+|---|---|---|---|---|---|---|
+| ample 1 (SKU0085) | <span>$</span>989 | <span>$</span>1,284 | <span>$</span>867 | <span>$</span>1,344 | <span>$</span>1,340 | <span>$</span>1,345 |
+| ample 2 (SKU0006) | <span>$</span>758 | <span>$</span>684 | <span>$</span>787 | <span>$</span>787 | <span>$</span>787 | <span>$</span>787 |
+| scarce 1 (SKU0193) | <span>$</span>530 | <span>$</span>599 | <span>$</span>507 | <span>$</span>648 | <span>$</span>648 | <span>$</span>645 |
+| scarce 2 (SKU0139) | <span>$</span>561 | <span>$</span>580 | <span>$</span>556 | <span>$</span>593 | <span>$</span>592 | <span>$</span>591 |
+| rationed 1 (SKU0178) | <span>$</span>223 | <span>$</span>223 | <span>$</span>223 | <span>$</span>223 | <span>$</span>223 | <span>$</span>223 |
+| rationed 2 (SKU0035) | <span>$</span>469 | <span>$</span>469 | <span>$</span>469 | <span>$</span>469 | <span>$</span>469 | <span>$</span>469 |
+
+**Price chosen**
+
+| Flow (SKU) | Naive XGBoost | Drop-OOS XGBoost | Uncensored Poisson | Censored Poisson | Censored NegBin | Oracle |
+|---|---|---|---|---|---|---|
+| ample 1 (SKU0085) | <span>$</span>12.60 | <span>$</span>9.64 | <span>$</span>13.95 | <span>$</span>8.55 | <span>$</span>8.15 | <span>$</span>8.44 |
+| ample 2 (SKU0006) | <span>$</span>9.45 | <span>$</span>8.14 | <span>$</span>10.54 | <span>$</span>10.54 | <span>$</span>10.54 | <span>$</span>10.54 |
+| scarce 1 (SKU0193) | <span>$</span>8.60 | <span>$</span>7.74 | <span>$</span>8.90 | <span>$</span>6.84 | <span>$</span>6.86 | <span>$</span>6.78 |
+| scarce 2 (SKU0139) | <span>$</span>13.13 | <span>$</span>12.53 | <span>$</span>13.27 | <span>$</span>11.95 | <span>$</span>11.68 | <span>$</span>11.62 |
+| rationed 1 (SKU0178) | <span>$</span>9.17 | <span>$</span>9.17 | <span>$</span>9.17 | <span>$</span>9.17 | <span>$</span>9.17 | <span>$</span>9.17 |
+| rationed 2 (SKU0035) | <span>$</span>13.89 | <span>$</span>13.89 | <span>$</span>13.89 | <span>$</span>13.89 | <span>$</span>13.89 | <span>$</span>13.89 |
+
+**Elasticity used**
+
+| Flow (SKU) | Naive XGBoost | Drop-OOS XGBoost | Uncensored Poisson | Censored Poisson | Censored NegBin | Oracle |
+|---|---|---|---|---|---|---|
+| ample 1 (SKU0085) | -0.97 | -1.94 | -1.28 | -2.98 | -3.30 | -3.06 |
+| ample 2 (SKU0006) | -1.05 | -1.91 | -0.43 | -1.36 | -1.31 | -1.49 |
+| scarce 1 (SKU0193) | -0.87 | -1.95 | -1.28 | -2.93 | -2.99 | -2.99 |
+| scarce 2 (SKU0139) | -1.09 | -1.94 | -1.02 | -2.36 | -2.54 | -2.62 |
+| rationed 1 (SKU0178) | -0.98 | -1.88 | -1.25 | -2.64 | -2.77 | -2.73 |
+| rationed 2 (SKU0035) | -1.03 | -1.89 | -1.22 | -2.14 | -2.33 | -2.43 |
+
+**Horizon demand forecast at reference price (units)**
+
+| Flow (SKU) | Naive XGBoost | Drop-OOS XGBoost | Uncensored Poisson | Censored Poisson | Censored NegBin | Oracle |
+|---|---|---|---|---|---|---|
+| ample 1 (SKU0085) | 162 | 201 | 199 | 268 | 265 | 263 |
+| ample 2 (SKU0006) | 192 | 205 | 169 | 200 | 199 | 196 |
+| scarce 1 (SKU0193) | 93 | 286 | 187 | 239 | 241 | 233 |
+| scarce 2 (SKU0139) | 173 | 169 | 148 | 163 | 160 | 160 |
+| rationed 1 (SKU0178) | 142 | 166 | 144 | 186 | 189 | 194 |
+| rationed 2 (SKU0035) | 207 | 217 | 208 | 230 | 229 | 240 |
+<!-- comparison:end -->
+
 ## End-to-end flows
 
 <!-- flows:start -->
@@ -262,6 +599,19 @@ Two SKUs per solver outcome. Among eligible SKUs, example 1 has the most censore
 
 ### Ample stock: inventory does not bind, example 1: SKU0085
 
+```mermaid
+flowchart LR
+    N1["1. Sales and stock history<br/>35% of training days censored"]
+    N2["2. Demand recovery<br/>elasticity -3.30 (true -3.06)"]
+    N3["3. Horizon forecast<br/>265 units at reference price (true 263)"]
+    N4["4. Shadow price<br/>λ* = $0.00 (unconstrained)"]
+    N5["5. Price decision<br/>price $8.15 (ignoring stock $8.15)"]
+    N6["6. Ground-truth check<br/>realized margin $1,340 (oracle $1,345)"]
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6
+```
+
+Stock covers demand, so the shadow price is zero and the price is the ordinary margin-maximizing price of <span>$</span>8.15. Ignoring stock gives the same result.
+
 | Stage | Metric | Value |
 |---|---|---|
 | 1. Sales and stock history | Category / reference price / unit cost | Beverages / <span>$</span>10.33 / <span>$</span>5.68 |
@@ -297,6 +647,19 @@ Two SKUs per solver outcome. Among eligible SKUs, example 1 has the most censore
 ![ample 1 flow](outputs/screenshots/flow_ample_1.png)
 
 ### Ample stock: inventory does not bind, example 2: SKU0006
+
+```mermaid
+flowchart LR
+    N1["1. Sales and stock history<br/>19% of training days censored"]
+    N2["2. Demand recovery<br/>elasticity -1.31 (true -1.49)"]
+    N3["3. Horizon forecast<br/>199 units at reference price (true 196)"]
+    N4["4. Shadow price<br/>λ* = $0.00 (unconstrained)"]
+    N5["5. Price decision<br/>price $10.54 (ignoring stock $10.54)"]
+    N6["6. Ground-truth check<br/>realized margin $787 (oracle $787)"]
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6
+```
+
+Stock covers demand, so the shadow price is zero and the price is the ordinary margin-maximizing price of <span>$</span>10.54. Ignoring stock gives the same result.
 
 | Stage | Metric | Value |
 |---|---|---|
@@ -334,6 +697,19 @@ Two SKUs per solver outcome. Among eligible SKUs, example 1 has the most censore
 
 ### Scarce stock: price rations demand, example 1: SKU0193
 
+```mermaid
+flowchart LR
+    N1["1. Sales and stock history<br/>38% of training days censored"]
+    N2["2. Demand recovery<br/>elasticity -2.99 (true -2.99)"]
+    N3["3. Horizon forecast<br/>241 units at reference price (true 233)"]
+    N4["4. Shadow price<br/>λ* = $0.94 (scarce)"]
+    N5["5. Price decision<br/>price $6.86 (ignoring stock $5.44)"]
+    N6["6. Ground-truth check<br/>realized margin $648 (oracle $645)"]
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6
+```
+
+At the stock-blind price of <span>$</span>5.44 the shelf would empty early. The shadow price raises it to <span>$</span>6.86, and realized margin goes from <span>$</span>389 to <span>$</span>648.
+
 | Stage | Metric | Value |
 |---|---|---|
 | 1. Sales and stock history | Category / reference price / unit cost | Household / <span>$</span>6.59 / <span>$</span>3.62 |
@@ -369,6 +745,19 @@ Two SKUs per solver outcome. Among eligible SKUs, example 1 has the most censore
 ![scarce 1 flow](outputs/screenshots/flow_scarce_1.png)
 
 ### Scarce stock: price rations demand, example 2: SKU0139
+
+```mermaid
+flowchart LR
+    N1["1. Sales and stock history<br/>20% of training days censored"]
+    N2["2. Demand recovery<br/>elasticity -2.54 (true -2.62)"]
+    N3["3. Horizon forecast<br/>160 units at reference price (true 160)"]
+    N4["4. Shadow price<br/>λ* = $1.68 (scarce)"]
+    N5["5. Price decision<br/>price $11.68 (ignoring stock $8.91)"]
+    N6["6. Ground-truth check<br/>realized margin $592 (oracle $591)"]
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6
+```
+
+At the stock-blind price of <span>$</span>8.91 the shelf would empty early. The shadow price raises it to <span>$</span>11.68, and realized margin goes from <span>$</span>361 to <span>$</span>592.
 
 | Stage | Metric | Value |
 |---|---|---|
@@ -406,6 +795,19 @@ Two SKUs per solver outcome. Among eligible SKUs, example 1 has the most censore
 
 ### Rationed: stock runs short even at the maximum price, example 1: SKU0178
 
+```mermaid
+flowchart LR
+    N1["1. Sales and stock history<br/>36% of training days censored"]
+    N2["2. Demand recovery<br/>elasticity -2.77 (true -2.73)"]
+    N3["3. Horizon forecast<br/>189 units at reference price (true 194)"]
+    N4["4. Shadow price<br/>λ* = $5.44 (rationed)"]
+    N5["5. Price decision<br/>price $9.17 (ignoring stock $5.84)"]
+    N6["6. Ground-truth check<br/>realized margin $223 (oracle $223)"]
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6
+```
+
+Even the ceiling price leaves unmet demand, so the price goes to the ceiling of <span>$</span>9.17. Ignoring stock would charge <span>$</span>5.84 and earn <span>$</span>86 instead of <span>$</span>223.
+
 | Stage | Metric | Value |
 |---|---|---|
 | 1. Sales and stock history | Category / reference price / unit cost | Household / <span>$</span>6.79 / <span>$</span>3.73 |
@@ -441,6 +843,19 @@ Two SKUs per solver outcome. Among eligible SKUs, example 1 has the most censore
 ![rationed 1 flow](outputs/screenshots/flow_rationed_1.png)
 
 ### Rationed: stock runs short even at the maximum price, example 2: SKU0035
+
+```mermaid
+flowchart LR
+    N1["1. Sales and stock history<br/>19% of training days censored"]
+    N2["2. Demand recovery<br/>elasticity -2.33 (true -2.43)"]
+    N3["3. Horizon forecast<br/>229 units at reference price (true 240)"]
+    N4["4. Shadow price<br/>λ* = $8.23 (rationed)"]
+    N5["5. Price decision<br/>price $13.89 (ignoring stock $9.92)"]
+    N6["6. Ground-truth check<br/>realized margin $469 (oracle $469)"]
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6
+```
+
+Even the ceiling price leaves unmet demand, so the price goes to the ceiling of <span>$</span>13.89. Ignoring stock would charge <span>$</span>9.92 and earn <span>$</span>243 instead of <span>$</span>469.
 
 | Stage | Metric | Value |
 |---|---|---|
