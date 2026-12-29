@@ -268,6 +268,29 @@ def mermaid(flow: dict) -> list[str]:
     return ["```mermaid", "flowchart TD", *nodes, "  s1 --> s2 --> s3 --> s4 --> s5 --> s6", "```"]
 
 
+def walkthrough(flow: dict) -> list[str]:
+    """The six stages of one example as plain numbered sentences."""
+    def value(stage: int, key: str) -> str:
+        return " and ".join(v for name, v in flow["stages"][stage - 1]["metrics"] if key in name)
+
+    res = flow["result"]
+    reason = value(6, "Main reason")
+    outcome = "approved" if res["verdict"] == "APPROVE" else f"rejected, mainly because of the {reason}"
+    return [f"1. **Data:** promoted in {value(1, 'promo weeks')} training weeks; mean units in promotion versus "
+            f"regular weeks were {value(1, 'mean units')}.",
+            f"2. **Graph:** {value(2, 'SKUs it can affect')} linked SKUs can feel this campaign.",
+            f"3. **Model:** price elasticity (estimate vs truth) is {value(3, 'price elasticity')}; cross-effect "
+            f"error on these links is {value(3, 'Cross-effect MAE')}.",
+            f"4. **Forecast:** Bayesian RMSE / MAE / WAPE on the affected SKUs is {value(4, 'Bayesian:')}, against "
+            f"{value(4, 'Ridge:')} for ridge.",
+            f"5. **Simulation (weekly margin):** incremental {value(5, 'Margin: incremental')}, subsidy "
+            f"{value(5, 'Margin: discount')}, "
+            f"cannibalization {value(5, 'Margin: cannibalization')}, halo {value(5, 'Margin: halo')}; net "
+            f"{value(5, 'Net margin change')}.",
+            f"6. **Decision:** {outcome} (P(gain) = {res['prob_positive']:.2f}). Under the true parameters the net "
+            f"change is {signed(res['true_net'])}, so the call is {'right' if res['correct'] else 'wrong'}."]
+
+
 def examples_table(flows: list[dict]) -> list[list[str]]:
     return [[FLOW_TYPES[f["type"]][0], f["title"], signed(f["result"]["expected_net"]),
              f"{f['result']['prob_positive']:.2f}", f["result"]["verdict"], signed(f["result"]["true_net"]),
@@ -292,6 +315,7 @@ def readme_section(result: dict) -> str:
         lines += [f"### Flow: {name.lower()}", "", f"Selection rule: {rule}.", ""]
         for flow in (f for f in result["flows"] if f["type"] == kind):
             lines += [f"#### Example {flow['number']}: {flow['title']}", "", *mermaid(flow), "",
+                      *walkthrough(flow), "",
                       "<details><summary>Metrics at each stage</summary>", ""]
             for stage in flow["stages"]:
                 lines += [f"**Stage {stage['stage']}: {stage['name']}**", "",
@@ -300,11 +324,12 @@ def readme_section(result: dict) -> str:
     return "\n".join(lines)
 
 
-def update_readme(section: str) -> None:
+def update_readme(section: str, start: str = START, end: str = END) -> None:
+    """Replace the text between two marker comments in README.md."""
     path = ROOT / "README.md"
     text = path.read_text(encoding="utf-8")
-    head, rest = text.split(START, 1)
-    path.write_text(f"{head}{START}\n{section}\n{END}{rest.split(END, 1)[1]}", encoding="utf-8")
+    head, rest = text.split(start, 1)
+    path.write_text(f"{head}{start}\n{section}\n{end}{rest.split(end, 1)[1]}", encoding="utf-8")
 
 
 def main() -> None:
