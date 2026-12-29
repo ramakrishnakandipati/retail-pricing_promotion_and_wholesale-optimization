@@ -97,6 +97,34 @@ def event_batch(events: pd.DataFrame, device) -> dict:
             "offered": f("offered"), "choice": i("choice")}
 
 
+def mean_nll(model, batch):
+    return -model(batch)[0].gather(1, batch["choice"][:, None]).mean()
+
+
+def fit(cfg: dict, model: NestedLogitBundle, train_batch: dict, log=None) -> None:
+    """Full-batch maximum likelihood: AdamW, then L-BFGS."""
+    hp = cfg["nested_logit"]
+    free = [p for p in model.parameters() if p.requires_grad]
+    adam = torch.optim.AdamW(free, lr=hp["adam_lr"], weight_decay=0.0)
+    for step in range(hp["adam_steps"]):
+        adam.zero_grad()
+        loss = mean_nll(model, train_batch)
+        loss.backward()
+        adam.step()
+        if log and step % 100 == 0:
+            log.info("adam step %d nll %.5f", step, loss.item())
+    lbfgs = torch.optim.LBFGS(free, max_iter=hp["lbfgs_iters"], line_search_fn="strong_wolfe",
+                              tolerance_grad=1e-7, history_size=50)
+
+    def closure():
+        lbfgs.zero_grad()
+        loss = mean_nll(model, train_batch)
+        loss.backward()
+        return loss
+
+    lbfgs.step(closure)
+
+
 def train(cfg: dict) -> dict:
     log = get_logger("nested_logit", cfg=cfg)
     seed_everything(cfg["seed"])
@@ -108,31 +136,9 @@ def train(cfg: dict) -> dict:
     train_batch, test_batch = event_batch(events.iloc[:cut], device), event_batch(events.iloc[cut:], device)
     model = NestedLogitBundle(n_families, affinity_min=cfg["economics"]["affinity_min"]).to(device)
 
-    def nll(batch):
-        logp = model(batch)[0]
-        return -logp.gather(1, batch["choice"][:, None]).mean()
-
-    hp = cfg["nested_logit"]
-    adam = torch.optim.AdamW(model.parameters(), lr=hp["adam_lr"], weight_decay=0.0)
-    for step in range(hp["adam_steps"]):
-        adam.zero_grad()
-        loss = nll(train_batch)
-        loss.backward()
-        adam.step()
-        if step % 100 == 0:
-            log.info("adam step %d nll %.5f", step, loss.item())
-    lbfgs = torch.optim.LBFGS(model.parameters(), max_iter=hp["lbfgs_iters"], line_search_fn="strong_wolfe",
-                              tolerance_grad=1e-7, history_size=50)
-
-    def closure():
-        lbfgs.zero_grad()
-        loss = nll(train_batch)
-        loss.backward()
-        return loss
-
-    lbfgs.step(closure)
+    fit(cfg, model, train_batch, log)
     with torch.no_grad():
-        report = {"device": device.type, "train_nll": nll(train_batch).item(), "holdout_nll": nll(test_batch).item(),
+        report = {"device": device.type, "train_nll": mean_nll(model, train_batch).item(), "holdout_nll": mean_nll(model, test_batch).item(),
                   "train_rows": cut, "estimates": model.parameters_dict()}
     torch.save({"state_dict": model.state_dict(), "n_families": n_families, "affinity_min": model.affinity_min},
                out_dir(cfg, "models") / "nested_logit.pt")

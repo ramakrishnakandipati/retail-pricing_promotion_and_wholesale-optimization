@@ -162,15 +162,8 @@ def mover_position(rows: pd.DataFrame, residuals: dict, device) -> list:
     return out
 
 
-def train(cfg: dict) -> dict:
-    log = get_logger("hurdle", cfg=cfg)
-    seed_everything(cfg["seed"])
-    device = get_device(cfg)
-    data_dir = out_dir(cfg, "data")
-    trips = pd.read_parquet(data_dir / "trips.parquet")
-    scores = pd.read_parquet(data_dir / "baseline_scores.parquet")
-    rows = tier_rows(cfg, trips, scores)
-    fit_rows = rows[rows.day < cfg["data"]["holdout_start_day"]]
+def fit(cfg: dict, fit_rows: pd.DataFrame, device, use_floor: bool = True, log=None):
+    """Train a network on tier rows. ``use_floor=False`` is the pure-sigmoid form, kept for comparison."""
     d = tensors(cfg, fit_rows, load_residuals(cfg, device), device)
     d["excess"] = d["excess"] + d["is_units"] * torch.rand_like(d["excess"])   # dequantize unit counts
     hp = cfg["hurdle"]
@@ -184,7 +177,7 @@ def train(cfg: dict) -> dict:
         totals = torch.zeros(2, device=device)
         for start in range(0, n, hp["batch_size"]):
             idx = order[start:start + hp["batch_size"]]
-            out = model(d["x"][idx], d["segment"][idx], d["shopper"][idx], d["organic"][idx])
+            out = model(d["x"][idx], d["segment"][idx], d["shopper"][idx], d["organic"][idx] if use_floor else None)
             bce = F.binary_cross_entropy_with_logits(out["logit"], d["qualified"][idx])
             positive = d["qualified"][idx] > 0.5
             nll = (excess_nll(out, d["excess"][idx].clamp(min=0)) * positive).sum() / positive.sum().clamp(min=1)
@@ -197,9 +190,23 @@ def train(cfg: dict) -> dict:
         schedule.step()
         bce_mean, nll_mean = (totals / n).tolist()
         history.append({"epoch": epoch + 1, "bce": bce_mean, "excess_nll": nll_mean})
-        log.info("epoch %d/%d bce %.4f excess_nll %.4f", epoch + 1, hp["epochs"], bce_mean, nll_mean)
+        if log:
+            log.info("epoch %d/%d bce %.4f excess_nll %.4f", epoch + 1, hp["epochs"], bce_mean, nll_mean)
+    return model, n, history
+
+
+def train(cfg: dict) -> dict:
+    log = get_logger("hurdle", cfg=cfg)
+    seed_everything(cfg["seed"])
+    device = get_device(cfg)
+    data_dir = out_dir(cfg, "data")
+    trips = pd.read_parquet(data_dir / "trips.parquet")
+    scores = pd.read_parquet(data_dir / "baseline_scores.parquet")
+    rows = tier_rows(cfg, trips, scores)
+    fit_rows = rows[rows.day < cfg["data"]["holdout_start_day"]]
+    model, n, history = fit(cfg, fit_rows, device, log=log)
     model.kappa.copy_(torch.tensor(mover_position(fit_rows, load_residuals(cfg, device), device)))
-    torch.save({"state_dict": model.state_dict(), "n_shoppers": n_shoppers, "hidden": hp["hidden"]},
+    torch.save({"state_dict": model.state_dict(), "n_shoppers": model.n_shoppers, "hidden": cfg["hurdle"]["hidden"]},
                out_dir(cfg, "models") / "hurdle_bunching.pt")
     sigma0 = (0.5 + 1.5 * torch.sigmoid(model.raw_sigma0)).tolist()
     report = {"device": device.type, "train_rows": n, "sigma0_spend": sigma0[0], "sigma0_units": sigma0[1],

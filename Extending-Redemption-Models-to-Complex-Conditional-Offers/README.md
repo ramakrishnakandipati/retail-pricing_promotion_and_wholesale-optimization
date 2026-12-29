@@ -5,6 +5,30 @@ adds in margin, and which threshold and reward to run. A two-part hurdle network
 spend and unit hurdles; a nested logit covers bundle choice. Everything runs on synthetic grocery data
 (50,000 shoppers, 1,500 SKUs, 250,000 trips over six months), so model estimates can be checked against the truth.
 
+## End-to-end flow at a glance
+
+```mermaid
+flowchart LR
+    A[1 Offer and shoppers] --> B[2 Baseline<br/>basket without offer]
+    B --> C[3 Offer decomposition<br/>distance, rate, friction]
+    C --> D[4a Hurdle + bunching<br/>spend, basket]
+    C --> E[4b Nested logit<br/>bundle]
+    D --> F[5 Incrementality<br/>and guardrails]
+    E --> F
+    F --> G[6 Decision<br/>launch or reject]
+```
+
+| Stage | Question | Code | Main metric |
+|---|---|---|---|
+| 1 Offer and shoppers | Who gets which offer? | `src/data/synthetic_generator.py` | Row counts |
+| 2 Baseline | What would they buy anyway? | `src/models/baseline_estimator.py` | R², MAE |
+| 3 Offer decomposition | How far is the hurdle? | `src/features/offer_decomposer.py` | Hand-checked features |
+| 4 Response model | Who qualifies, and by how much? | `src/models/` | AUC, Brier, likelihood |
+| 5 Incrementality | Does it add margin? | `src/serving.py`, `src/evaluation/` | Error against truth |
+| 6 Decision | Launch or reject? | `src/flow.py`, `src/models/offer_optimizer.py` | Sign agreement |
+
+The slide deck in [presentation/](presentation/README.md) walks through every stage.
+
 ## Run it
 
 Linux or WSL2 with [uv](https://docs.astral.sh/uv/). An NVIDIA GPU (CUDA 13 driver) is used when present;
@@ -38,6 +62,9 @@ python -m pytest -q tests
   approves lose a little in truth. Require a margin well above zero, or test first.
 - **The bundle price advantage can exceed the bundle price** when items are strongly co-purchased, because the
   specified formula multiplies savings by (1 + PMI). It is a descriptive feature; the choice model does not use it.
+- **Two models used here are not the most accurate.** Boosted trees and logistic regression predict
+  qualification better than the hurdle network, and spend minus baseline is closer to the true total extra spend
+  than the mover-based estimate. See [Model comparison](#model-comparison).
 - **The specified OSR formula understates subsidy** because it treats the baseline as certain. A probabilistic
   version is reported beside it; `guardrails.osr_constraint` in the config chooses which one the optimizer obeys.
 - **Some optimizer ladders are not sensible to run.** A very low first tier (e.g. spend $25) that nearly everyone
@@ -113,6 +140,66 @@ Time-based holdout (days 150 onward), device `cuda`.
 ![Calibration](outputs/plots/hurdle_calibration_curve.png)
 ![Substitution](outputs/plots/nested_logit_substitution.png)
 ![Frontier](outputs/plots/margin_vs_osr_frontier.png)
+
+<!-- comparison:start -->
+## Model comparison
+
+Every model against simpler alternatives on the same holdout (`python -m src.model_comparison`).
+
+### Stage 2: baseline spend on control trips
+
+| model | mae | rmse | r2 | bias |
+|---|---|---|---|---|
+| Segment average | 17.51 | 26.41 | 0.5476 | -0.1264 |
+| Shopper historical mean | 10.76 | 16.45 | 0.8245 | -2.085 |
+| XGBoost (used) | 10.75 | 16.39 | 0.8258 | -0.05646 |
+
+### Stage 4: tier qualification
+
+| model | auc | brier | log loss | calibration error | reward violations |
+|---|---|---|---|---|---|
+| No-offer floor only | 0.9447 | 0.1043 | 0.3698 | 0.08898 | 0 |
+| Logistic regression | 0.9483 | 0.08489 | 0.2736 | 0.01072 | 0.004084 |
+| XGBoost classifier | 0.951 | 0.08321 | 0.264 | 0.003218 | 0.1509 |
+| Hurdle net, pure sigmoid (spec) | 0.9317 | 0.09983 | 0.3584 | 0.05109 | 0 |
+| Hurdle net with floor (used) | 0.9408 | 0.09522 | 0.3169 | 0.04944 | 0 |
+
+### Stage 4: amount above a spend threshold
+
+| model | excess mae | window predicted | window observed | window error |
+|---|---|---|---|---|
+| Segment empirical average | 21.38 | 0.08013 | 0.08015 | 2.332e-05 |
+| Single Gamma | 27.04 | 0.06484 | 0.08015 | 0.01531 |
+| HalfNormal + Gamma mixture (used) | 17.25 | 0.08646 | 0.08015 | 0.006308 |
+
+### Stage 4: bundle choice
+
+| model | nll | bundle share predicted | bcr | delta gm | bundle share observed |
+|---|---|---|---|---|---|
+| Segment x family shares | 1.342 | 0.2307 | - | - | 0.234 |
+| Multinomial logit | 1.217 | 0.2317 | 0.4026 | 0.01892 | 0.234 |
+| Nested logit (used) | 1.207 | 0.2314 | 0.3951 | 0.02312 | 0.234 |
+| Synthetic truth | 1.206 | 0.234 | 0.3956 | 0.02333 | 0.234 |
+
+### Stage 5: extra spend per exposed spend-offer trip
+
+| model | estimate | truth | error |
+|---|---|---|---|
+| Credit redeemers' spend above baseline | 4.612 | 3.235 | 1.377 |
+| Exposed spend minus model baseline | 3.159 | 3.235 | -0.07506 |
+| Mover-based estimator (used) | 4.481 | 3.235 | 1.247 |
+| Randomized control difference | 2.924 | 3.235 | -0.3101 |
+
+### Stage 6: decision rules over every candidate offer and segment
+
+| model | cases | launched | accuracy | precision | true margin |
+|---|---|---|---|---|---|
+| Launch everything | 92 | 92 | 0.413 | 0.413 | -39.9 |
+| Launch if uptake >= 25% | 92 | 51 | 0.2935 | 0.2353 | -41.55 |
+| Launch if model margin > 0 | 92 | 51 | 0.8587 | 0.7451 | 5.395 |
+| Model margin > 0 and guardrails (used) | 92 | 46 | 0.8478 | 0.7609 | 5.592 |
+| Perfect foresight | 92 | 38 | 1 | 1 | 6.642 |
+<!-- comparison:end -->
 
 ## End-to-end flows
 
@@ -632,6 +719,8 @@ src/models/                 baseline (XGBoost), hurdle + bunching, nested logit,
 src/evaluation/             metrics and plots
 src/serving.py              loads artifacts; used by the API and the UI
 src/flow.py                 end-to-end examples with metrics per stage (UI tab and this README)
+src/model_comparison.py      each model against simpler alternatives, per stage
+presentation/                slide deck and its build script
 src/formulas.py             equations and parameter tables (source for the UI and these docs)
 src/api/app.py              Flask API with Swagger
 src/ui/streamlit_app.py     six-tab workbench

@@ -18,6 +18,7 @@ flowchart LR
   S --> A[Flask API]
   S --> U[Streamlit]
   S --> W[flow.py<br/>stage-by-stage examples]
+  W --> K[model_comparison.py<br/>per-stage alternatives]
   W --> U
 ```
 

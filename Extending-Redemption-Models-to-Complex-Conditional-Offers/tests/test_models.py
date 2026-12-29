@@ -90,3 +90,11 @@ def test_flows_cover_each_offer_type_twice(service, cfg):
         assert [s["name"] for s in flow["stages"]] == data["stages"]
         assert all(s["metrics"] for s in flow["stages"])
         assert flow["correct"] == ((flow["result"]["expected"] > 0) == (flow["result"]["true"] > 0))
+
+
+def test_model_comparison_covers_every_stage(cfg):
+    result = read_json(out_dir(cfg, "metrics") / "model_comparison.json")
+    assert set(result) == {"baseline", "qualification", "bunching", "choice", "incrementality", "decision"}
+    for stage, rows in result.items():
+        assert len(rows) >= 3, stage
+    assert sum("(used)" in r["model"] for r in result["qualification"]) == 1

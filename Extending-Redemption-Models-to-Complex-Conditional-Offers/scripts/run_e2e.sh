@@ -39,6 +39,7 @@ step 3 "train models";    run python -m src.models.baseline_estimator
 step 4 "evaluate";        run python -m src.evaluation.metrics
                           run python -m src.evaluation.visualizer
                           run python -m src.flow
+                          run python -m src.model_comparison
                           run python scripts/build_docs.py
 
 step 5 "start API and UI"

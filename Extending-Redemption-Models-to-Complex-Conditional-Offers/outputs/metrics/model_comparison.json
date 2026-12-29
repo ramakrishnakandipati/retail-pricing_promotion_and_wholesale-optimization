@@ -1,0 +1,192 @@
+{
+  "baseline": [
+    {
+      "model": "Segment average",
+      "mae": 17.508652270258384,
+      "rmse": 26.40739021787657,
+      "r2": 0.5476278216887733,
+      "bias": -0.1264192402072039
+    },
+    {
+      "model": "Shopper historical mean",
+      "mae": 10.760653351851316,
+      "rmse": 16.446730134653425,
+      "r2": 0.8245295240927366,
+      "bias": -2.0851754630083423
+    },
+    {
+      "model": "XGBoost (used)",
+      "mae": 10.746762445099519,
+      "rmse": 16.38666915931722,
+      "r2": 0.82580876738946,
+      "bias": -0.05645627687199014
+    }
+  ],
+  "qualification": [
+    {
+      "model": "No-offer floor only",
+      "auc": 0.9446828643677397,
+      "brier": 0.10432003701596318,
+      "log_loss": 0.36980801820755005,
+      "calibration_error": 0.0889769422906119,
+      "reward_violations": 0.0
+    },
+    {
+      "model": "Logistic regression",
+      "auc": 0.9482756581841996,
+      "brier": 0.0848859664568763,
+      "log_loss": 0.2736253390523008,
+      "calibration_error": 0.010720856524944318,
+      "reward_violations": 0.004084370574644108
+    },
+    {
+      "model": "XGBoost classifier",
+      "auc": 0.9509538318352108,
+      "brier": 0.0832132124796855,
+      "log_loss": 0.26395177841186523,
+      "calibration_error": 0.003218388739013184,
+      "reward_violations": 0.1508832078706119
+    },
+    {
+      "model": "Hurdle net, pure sigmoid (spec)",
+      "auc": 0.9317179537416512,
+      "brier": 0.09982836739985462,
+      "log_loss": 0.35844820737838745,
+      "calibration_error": 0.051094625481325436,
+      "reward_violations": 0.0
+    },
+    {
+      "model": "Hurdle net with floor (used)",
+      "auc": 0.9407554483727101,
+      "brier": 0.09521555895168163,
+      "log_loss": 0.3169094920158386,
+      "calibration_error": 0.04943500644380444,
+      "reward_violations": 0.0
+    }
+  ],
+  "bunching": [
+    {
+      "model": "Segment empirical average",
+      "excess_mae": 21.375305355030743,
+      "window_predicted": 0.08012704018017124,
+      "window_observed": 0.08015035770583243,
+      "window_error": 2.3317525661190053e-05
+    },
+    {
+      "model": "Single Gamma",
+      "excess_mae": 27.04034193699087,
+      "window_predicted": 0.06483537753083629,
+      "window_observed": 0.08015035770583243,
+      "window_error": 0.015314980174996135
+    },
+    {
+      "model": "HalfNormal + Gamma mixture (used)",
+      "excess_mae": 17.250049292269477,
+      "window_predicted": 0.08645837008953094,
+      "window_observed": 0.08015035770583243,
+      "window_error": 0.006308012383698519
+    }
+  ],
+  "choice": [
+    {
+      "model": "Segment x family shares",
+      "nll": 1.341796835398989,
+      "bundle_share_predicted": 0.23074466223493473,
+      "bcr": null,
+      "delta_gm": null,
+      "bundle_share_observed": 0.23395471037157514
+    },
+    {
+      "model": "Multinomial logit",
+      "nll": 1.2166799306869507,
+      "bundle_share_predicted": 0.23168116807937622,
+      "bcr": 0.402572900056839,
+      "delta_gm": 0.01892229914665222,
+      "bundle_share_observed": 0.23395471037157514
+    },
+    {
+      "model": "Nested logit (used)",
+      "nll": 1.2065790891647339,
+      "bundle_share_predicted": 0.2313704490661621,
+      "bcr": 0.39509356021881104,
+      "delta_gm": 0.023121973499655724,
+      "bundle_share_observed": 0.23395471037157514
+    },
+    {
+      "model": "Synthetic truth",
+      "nll": 1.2063435316085815,
+      "bundle_share_predicted": 0.23403964936733246,
+      "bcr": 0.3956151008605957,
+      "delta_gm": 0.023327216506004333,
+      "bundle_share_observed": 0.23395471037157514
+    }
+  ],
+  "incrementality": [
+    {
+      "model": "Credit redeemers' spend above baseline",
+      "estimate": 4.611564004663123,
+      "truth": 3.2345188440648456,
+      "error": 1.3770451605982772
+    },
+    {
+      "model": "Exposed spend minus model baseline",
+      "estimate": 3.159456650574877,
+      "truth": 3.2345188440648456,
+      "error": -0.07506219348996845
+    },
+    {
+      "model": "Mover-based estimator (used)",
+      "estimate": 4.481324207517259,
+      "truth": 3.2345188440648456,
+      "error": 1.2468053634524137
+    },
+    {
+      "model": "Randomized control difference",
+      "estimate": 2.924441637148014,
+      "truth": 3.2345188440648456,
+      "error": -0.3100772069168314
+    }
+  ],
+  "decision": [
+    {
+      "model": "Launch everything",
+      "cases": 92,
+      "launched": 92,
+      "accuracy": 0.41304347826086957,
+      "precision": 0.41304347826086957,
+      "true_margin": -39.90194592841205
+    },
+    {
+      "model": "Launch if uptake >= 25%",
+      "cases": 92,
+      "launched": 51,
+      "accuracy": 0.29347826086956524,
+      "precision": 0.23529411764705882,
+      "true_margin": -41.54513678417591
+    },
+    {
+      "model": "Launch if model margin > 0",
+      "cases": 92,
+      "launched": 51,
+      "accuracy": 0.8586956521739131,
+      "precision": 0.7450980392156863,
+      "true_margin": 5.395364362124866
+    },
+    {
+      "model": "Model margin > 0 and guardrails (used)",
+      "cases": 92,
+      "launched": 46,
+      "accuracy": 0.8478260869565217,
+      "precision": 0.7608695652173914,
+      "true_margin": 5.5920030759048664
+    },
+    {
+      "model": "Perfect foresight",
+      "cases": 92,
+      "launched": 38,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "true_margin": 6.642234126642867
+    }
+  ]
+}

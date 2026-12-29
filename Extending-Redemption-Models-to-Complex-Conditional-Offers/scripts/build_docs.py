@@ -105,12 +105,35 @@ def splice(path: Path, name: str, body: str) -> None:
         handle.write(text)
 
 
+def comparison(cfg: dict) -> str:
+    result = read_json(out_dir(cfg, "metrics") / "model_comparison.json")
+    titles = {"baseline": "Stage 2: baseline spend on control trips",
+              "qualification": "Stage 4: tier qualification",
+              "bunching": "Stage 4: amount above a spend threshold",
+              "choice": "Stage 4: bundle choice",
+              "incrementality": "Stage 5: extra spend per exposed spend-offer trip",
+              "decision": "Stage 6: decision rules over every candidate offer and segment"}
+    lines = ["## Model comparison", "",
+             "Every model against simpler alternatives on the same holdout (`python -m src.model_comparison`)."]
+    for key, title in titles.items():
+        rows = result[key]
+        columns = list(rows[0])
+        lines += ["", f"### {title}", "", "| " + " | ".join(c.replace("_", " ") for c in columns) + " |",
+                  "|" + "---|" * len(columns)]
+        for row in rows:
+            cells = ["-" if row[c] is None else f"{row[c]:.4g}" if isinstance(row[c], float) else str(row[c])
+                     for c in columns]
+            lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def main() -> None:
     cfg = load_config()
     for name in ("README.md", "ARCHITECTURE.md"):
         splice(ROOT / name, "formulas", github_math(FORMULAS.strip()))
         splice(ROOT / name, "results", results(cfg))
         splice(ROOT / name, "flows", flows(cfg))
+        splice(ROOT / name, "comparison", comparison(cfg))
         print(f"updated {name}")
 
 
